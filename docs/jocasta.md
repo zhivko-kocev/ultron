@@ -64,7 +64,7 @@ Super+B (boss), Super+N (Jocasta's New thread: Ctrl+B then Alt+N), Super+A (atte
 
 ## Improvement loop
 
-1. **Capture:** press Super+Shift+J whenever Jocasta gets in your way. The note (time, focused window, your text) goes to `~/.local/share/ultron/jocasta-notes.md`.
+1. **Capture:** press Super+Shift+J whenever Jocasta gets in your way. When Jocasta has a project in front (its `status --json` names `front.project`), the note goes to that project with `jocasta note <project> "<text>"`, once you allow it in Jocasta; otherwise, or when you refuse it, the note (time, focused window, your text) goes to `~/.local/share/ultron/jocasta-notes.md`.
 2. **Triage:** ask the boss "triage my Jocasta notes". It groups the notes and the open review items into issue drafts and shows them to you in one form.
 3. **File:** the ones you pick become `gh issue create` issues on `zhivko-kocev/jocasta`, each linking its record, as Jocasta's rules require.
 4. **Build:** each issue becomes a Jocasta thread in project `jocasta`, following its AGENTS.md: grill, record, build, `mise run check`, review, then Finish as a merge or a PR according to the repo's `push:` setting.

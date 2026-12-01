@@ -14,6 +14,7 @@ What changed for people using ultron, newest first. Each version is a `v*` tag; 
 - A command an agent runs as root takes a bootable snapshot of `/` first (`agent: <the command>`), under the same password; the popup says so. `SNAPSHOT_AGENT_ROOT=0` turns it off.
 - `ultron bench DIR [--brief ID]` lays out a folder for work by hand: Zed on it, a shell in it and Jocasta's page; Jocasta opens it when you take the wheel of a thread. `ultron show code` takes a folder too.
 - Super+V (`ultron voice`) starts or stops dictation in the boss: it goes there and presses omp's dictation key.
+- Super+Shift+J notes go to the project Jocasta has in front (`jocasta note`) when there is one; otherwise to the Jocasta notes file as before.
 
 ## 0.3.1
 

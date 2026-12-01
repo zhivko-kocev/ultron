@@ -1,4 +1,84 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # First on PATH for agents (the boss window, `ultron agent run`): sudo asks through ultron's popup.
 # -k: never use or leave a cached sudo ticket, so every root command gets its own popup.
+# A command run as root goes through /usr/lib/ultron/with-snapshot, which takes a snapper snapshot of / and then runs
+# it: one password covers both, and the popup shows the agent's own command. Root shells, file edits, other users and
+# sudo's own requests (-v, -l, -K) go straight to sudo. The setting SNAPSHOT_AGENT_ROOT=0 turns the snapshot off.
+set -uo pipefail
+
+helper=/usr/lib/ultron/with-snapshot
+
+# _snapshot_on: SNAPSHOT_AGENT_ROOT from conf.d/*.conf, then ultron.conf (the last line wins); on unless it is 0.
+_snapshot_on() {
+  local dir=$HOME/.config/ultron f line v=1
+  for f in "$dir"/conf.d/*.conf "$dir/ultron.conf"; do
+    [[ -r $f ]] || continue
+    while IFS= read -r line || [[ -n $line ]]; do
+      if [[ $line =~ ^[[:space:]]*SNAPSHOT_AGENT_ROOT[[:space:]]*=[[:space:]]*[\"\']?([^\"\'[:space:]]*) ]]; then
+        v=${BASH_REMATCH[1]}
+      fi
+    done <"$f"
+  done
+  [[ $v != 0 ]]
+}
+
+# Split sudo's own options from the command, as askpass reads them.
+opts=() cmd=() snap=1 i=0 args=("$@")
+while ((i < ${#args[@]})); do
+  a=${args[i]}
+  case $a in
+  --)
+    opts+=("$a")
+    cmd=("${args[@]:i+1}")
+    break
+    ;;
+  --shell | --login | --edit | --validate | --list | --remove-timestamp | --version | --help) snap=0 opts+=("$a") ;;
+  --user | --group | --other-user | --chroot)
+    snap=0 opts+=("$a" "${args[i + 1]-}")
+    i=$((i + 1))
+    ;;
+  --close-from | --chdir | --host | --prompt | --role | --type | --command-timeout)
+    opts+=("$a" "${args[i + 1]-}")
+    i=$((i + 1))
+    ;;
+  --user=* | --group=* | --other-user=* | --chroot=*) snap=0 opts+=("$a") ;;
+  --*) opts+=("$a") ;;
+  -?*)
+    # Grouped short options (-Es); one that takes a value has it attached (-uroot) or next.
+    opts+=("$a")
+    o=${a#-} j=0
+    while ((j < ${#o})); do
+      c=${o:j:1}
+      case $c in
+      s | i | e | v | l | K | V) snap=0 ;;
+      u | g | U | R)
+        snap=0
+        if ((j + 1 == ${#o})); then
+          opts+=("${args[i + 1]-}")
+          i=$((i + 1))
+        fi
+        break
+        ;;
+      C | D | h | p | r | t | T)
+        if ((j + 1 == ${#o})); then
+          opts+=("${args[i + 1]-}")
+          i=$((i + 1))
+        fi
+        break
+        ;;
+      esac
+      j=$((j + 1))
+    done
+    ;;
+  *)
+    cmd=("${args[@]:i}")
+    break
+    ;;
+  esac
+  i=$((i + 1))
+done
+
+if ((snap && ${#cmd[@]})) && [[ -x $helper ]] && _snapshot_on; then
+  exec /usr/bin/sudo -k -A "${opts[@]}" "$helper" "${cmd[@]}"
+fi
 exec /usr/bin/sudo -k -A "$@"

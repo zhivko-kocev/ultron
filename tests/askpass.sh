@@ -37,4 +37,13 @@ want 'ROOT SHELL' "$(pop -iu root)"
 want 'EDITS A FILE AS ROOT' "$(pop -e /etc/fstab)"
 want 'Run as root: touch a\ b' "$(pop touch 'a b')"
 want 'too long' "$(pop echo "$(printf 'x%.0s' {1..700})")"
+# The agents' sudo puts ultron's snapshot helper in front of the command: the popup shows the command and says it.
+out=$(pop /usr/lib/ultron/with-snapshot touch 'a b')
+want 'Run as root: touch a\ b' "$out"
+want '(a snapshot of / is taken first)' "$out"
+[[ $out != *with-snapshot* ]] || {
+  echo "FAIL askpass: the snapshot helper's path shows: $out"
+  exit 1
+}
+want 'Run as root: -- touch a' "$(pop -- /usr/lib/ultron/with-snapshot touch a)"
 echo "askpass ok"

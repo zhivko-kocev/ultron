@@ -39,6 +39,7 @@ After editing a file by hand, run `ultron apply` (or press Super+Shift+C for swa
 | `AWAY_AFTER` | `300` | Seconds without input before you count as away (alerts go to your phone) |
 | `LOCK_AFTER` | `600` | Seconds before the screen locks; `0` = never |
 | `SCREEN_OFF_AFTER` | `900` | Seconds before the screen turns off; `0` = never |
+| `SNAPSHOT_AGENT_ROOT` | `1` | Before a command an agent runs as root (through its `sudo` popup), take a snapshot of `/` described `agent: <the command>`, bootable like an update's ([adr/0008](adr/0008-snapshot-before-an-agents-root.md)); `0` = no snapshot. Root shells, file edits and commands as another user never get one |
 
 `MOUNTS`, `FIREWALL_ALLOW`, `LOCAL_AI`, `OLLAMA_GPU` and `EFFECTS` change the system: run `ultron install` after changing them (for `EFFECTS`, `ultron install desktop`, then log out and in). An entry you remove from `MOUNTS` or `FIREWALL_ALLOW` is taken out of `/etc/fstab` or the firewall again; lines and rules you added by hand are left alone.
 

@@ -26,7 +26,7 @@ Showing never moves the user: the window opens as a tab on its workspace, the ba
 
 ## Root access
 
-10. Run `sudo <cmd>` normally. The user sees a password popup with the exact command and the folder it runs in, once per command (nothing is cached), so put related root work in one script and run that. If it is refused or times out (sudo says no password was provided), do not retry in a loop: tell the user what you needed and why.
+10. Run `sudo <cmd>` normally. The user sees a password popup with the exact command and the folder it runs in, once per command (nothing is cached), so put related root work in one script and run that. A snapshot of `/` is taken before each such command (`agent: <your command>`), so the user can boot back to before it. If it is refused or times out (sudo says no password was provided), do not retry in a loop: tell the user what you needed and why.
 11. To install or remove a system package use `ultron pkg install NAME…` / `ultron pkg remove NAME…` (official repos and AUR): it also records the package so a reinstall of the machine brings it back. Languages and runtimes: `ultron dev add TOOL` (no root).
 
 ## Containers

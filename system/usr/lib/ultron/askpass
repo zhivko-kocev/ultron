@@ -38,15 +38,17 @@ prog=${prog##*/}
 args=("${args[@]:1}")
 
 # Walk sudo's own options (they come before the command) to learn what kind of request this is.
-# Nothing is hidden from the popup except -A and -k, which change nothing about what runs.
-shown=() shell=0 edit=0 keepenv=0 validate=0 has_cmd=0 i=0
+# Nothing is hidden from the popup except -A and -k, which change nothing about what runs, and ultron's snapshot
+# helper in front of the command, which the popup names in words.
+shown=() cmd=() shell=0 edit=0 keepenv=0 validate=0 has_cmd=0 i=0
 if [[ $prog == sudoedit ]]; then edit=1; fi
 while ((i < ${#args[@]})); do
   a=${args[i]}
   case $a in
   --)
-    shown+=("${args[@]:i}")
-    ((i + 1 < ${#args[@]})) && has_cmd=1
+    shown+=(--)
+    cmd=("${args[@]:i+1}")
+    ((${#cmd[@]})) && has_cmd=1
     break
     ;;
   -A | --askpass | -k | --reset-timestamp) ;;
@@ -83,13 +85,22 @@ while ((i < ${#args[@]})); do
     fi
     ;;
   *)
-    shown+=("${args[@]:i}")
+    cmd=("${args[@]:i}")
     has_cmd=1
     break
     ;;
   esac
   i=$((i + 1))
 done
+
+# The agents' sudo runs a root command through ultron's snapshot helper: the popup shows the agent's own command
+# and says a snapshot comes first.
+snapshot=""
+if [[ ${cmd[0]-} == /usr/lib/ultron/with-snapshot ]] && ((${#cmd[@]} > 1)); then
+  cmd=("${cmd[@]:1}")
+  snapshot=" (a snapshot of / is taken first)"
+fi
+shown+=("${cmd[@]}")
 
 # Quote every argument the way a shell would need it, so "a b" and a b look different and
 # control characters show up as escapes.
@@ -130,7 +141,7 @@ for ((n = 0; n < 300; n++)); do
   read -rt 0.1 -u "$nap_fd" _ || true
 done
 
-text="$command"$'\n'"in $folder"
+text="$command"$'\n'"in $folder$snapshot"
 [[ -n $label ]] && text="$label"$'\n'"$text"
 
 # Away (or locked): push to the phone, if phone alerts are set up.
@@ -162,7 +173,7 @@ note_id=$(notify-send -p -u critical -a ultron "Root access requested" "$body" 2
 
 # fuzzel prints the typed password on stdout; its exit status (or timeout's) becomes ours.
 # The critical notification never times out on its own, so it is dismissed once the popup closes.
-mesg="Run as root: $command"$'\n'"in $folder"
+mesg="Run as root: $command"$'\n'"in $folder$snapshot"
 [[ -n $label ]] && mesg="$label"$'\n'"$mesg"
 rc=0
 # fuzzel refuses to start while another fuzzel (the launcher, the menu) is open: wait for it to close.

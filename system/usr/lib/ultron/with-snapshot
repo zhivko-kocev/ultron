@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# /usr/lib/ultron/with-snapshot CMD [ARG...]: run as root by the agents' sudo (agent-bin/sudo): a snapper snapshot of /
+# described "agent: <the first 60 characters of the command>", then CMD in its place. The snapshot is numbered like
+# a package change's, so it shows in the boot menu and snapper's cleanup keeps the newest few. When no snapshot can
+# be taken (no snapper config, snapper failing) the command still runs: the user allowed the command, not the
+# snapshot.
+set -uo pipefail
+
+(($#)) || {
+  echo "usage: with-snapshot CMD [ARG...]" >&2
+  exit 2
+}
+desc="agent: $*"
+desc=${desc//[[:cntrl:]]/ }
+desc=${desc:0:67}
+if [[ -x /usr/bin/snapper && -f /etc/snapper/configs/root ]]; then
+  /usr/bin/snapper -c root create -c number -d "$desc" >/dev/null 2>&1 ||
+    echo "ultron: no snapshot of / was taken before this command (snapper failed); it runs anyway" >&2
+fi
+exec "$@"

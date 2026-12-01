@@ -11,6 +11,7 @@ What changed for people using ultron, newest first. Each version is a `v*` tag; 
 - `ultron apply` writes Jocasta's device file (`~/.jocasta/agent/platform.json`): what this machine offers Jocasta, from where you are (`here`, `focus`, `away`, also new in `ultron info --json` as `presence`) to the fence tool, compressed swap, local model and phone.
 - Attention requests have a class (`approve`, `question`, `done`, `info`; `ultron attention --raise TITLE --class C --thread T`) and the bar counts them by class (`● 2 approve · 1 question`). Jocasta's questions and Allow requests come with theirs. Each request you reach is logged with how long it waited (`~/.local/share/ultron/attention.jsonl`).
 - `ultron secret get|set|rm NAME | list` keeps agents' tool tokens in your login keyring; Jocasta reads its calendar, mail and Jira secrets there.
+- A command an agent runs as root takes a bootable snapshot of `/` first (`agent: <the command>`), under the same password; the popup says so. `SNAPSHOT_AGENT_ROOT=0` turns it off.
 
 ## 0.3.1
 

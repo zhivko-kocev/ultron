@@ -135,12 +135,23 @@ _system_subids() {
   fi
 }
 
+# _system_zram: the compressed swap of /etc/systemd/zram-generator.conf, now rather than at the next boot.
+_system_zram() {
+  [[ -e /usr/lib/systemd/system-generators/zram-generator ]] || return 0
+  if ! grep -q '^/dev/zram' /proc/swaps 2>/dev/null; then
+    say "Turning on compressed swap in memory (zram)"
+    sudo systemctl daemon-reload
+    sudo systemctl start systemd-zram-setup@zram0.service || warn "zram swap didn't start now; it starts at the next boot"
+  fi
+}
+
 step_system() {
   _system_files
   _system_askpass
   _system_mounts
   _system_firewall
   _system_subids
+  _system_zram
   say "Enabling greetd, fstrim.timer and paccache.timer (they start on the next boot)"
   sudo systemctl enable greetd fstrim.timer paccache.timer
   sudo rm -f /etc/motd

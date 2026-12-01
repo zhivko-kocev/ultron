@@ -13,3 +13,5 @@ The words ultron's docs, messages and code use, with one meaning each.
 - **Clean-room run**: a check run in a container that sees only the committed tree.
 - **Effects**: SwayFX's corners, shadows and window animations (setting `EFFECTS`).
 - **Board**: the live page of running threads on workspace 4.
+- **Fence**: Jocasta's sandbox around a thread's agent (bubblewrap, a private network, an allowlist of hosts). ultron ships the tool; Jocasta builds the fence.
+- **Compressed swap**: swap kept in memory, compressed (zram), where sleeping and frozen threads go.

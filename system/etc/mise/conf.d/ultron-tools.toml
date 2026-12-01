@@ -6,8 +6,10 @@ hunk = "latest"
 node = "lts"
 "github:zhivko-kocev/jocasta" = "latest"
 
-# Jocasta's releases are read from GitHub itself (mise's versions host has no list for it) and arrive on release
-# day (it is ultron's own boss, built with attestations; other tools keep mise's release-age delay).
+# Every tool waits until its release is 7 days old (ADR 0006): a broken or hijacked release is usually pulled within
+# days. Jocasta's releases are read from GitHub itself (mise's versions host has no list for it) and arrive on release
+# day (it is ultron's own boss, built with attestations).
 [settings]
+minimum_release_age = "7d"
 versions_host_exclude = ["github:zhivko-kocev/jocasta"]
 minimum_release_age_excludes = ["github:zhivko-kocev/jocasta"]

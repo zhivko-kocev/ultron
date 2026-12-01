@@ -175,6 +175,26 @@ _check_jocasta() {
   fi
 }
 
+# _check_fence: Jocasta fences agent threads with bubblewrap: a cell with no network must start as the user.
+_check_fence() {
+  if ! have bwrap; then
+    _fail "bubblewrap isn't installed, so Jocasta can't fence agent threads: ultron install packages"
+  elif bwrap --unshare-net --ro-bind / / true >/dev/null 2>&1; then
+    _pass "bubblewrap runs a cell with no network (Jocasta's fence)"
+  else
+    _fail "bubblewrap can't start a cell with no network (bwrap --unshare-net --ro-bind / / true): Jocasta's fence won't run"
+  fi
+}
+
+# _check_zram: compressed swap in memory (zram-generator), where sleeping threads go.
+_check_zram() {
+  if grep -q '^/dev/zram' /proc/swaps 2>/dev/null; then
+    _pass "compressed swap in memory (zram) is on"
+  else
+    _fail "no zram swap device: ultron install system (or reboot after it)"
+  fi
+}
+
 _check_net() {
   if ! systemctl is-enabled -q tailscaled 2>/dev/null; then
     _info "Tailscale isn't set up (optional: ultron install net)"
@@ -301,6 +321,8 @@ cmd_doctor() {
   _check_ai
   _check_idle_inhibitors
   _check_jocasta
+  _check_fence
+  _check_zram
   _check_net
   _check_mounts
   _check_checkout

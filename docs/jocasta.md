@@ -4,7 +4,7 @@
 
 ## Install
 
-mise installs Jocasta from its GitHub releases with the other agent tools (`"github:zhivko-kocev/jocasta" = "latest"` in `/etc/mise/conf.d/ultron-tools.toml`, step `agents`), checking the release's checksums and build attestations; nothing is built on the PC. `ultron update` upgrades it with `mise upgrade` and, when its version changed while it runs, tells you to restart it (Ctrl+B, Alt+Q, then Super+B). omp is not pinned: mise keeps it at the latest release.
+mise installs Jocasta from its GitHub releases with the other agent tools (`"github:zhivko-kocev/jocasta" = "latest"` in `/etc/mise/conf.d/ultron-tools.toml`, step `agents`), checking the release's checksums and build attestations; nothing is built on the PC. `ultron update` upgrades it with `mise upgrade` and, when its version changed while it runs, tells you to restart it (Ctrl+B, Alt+Q, then Super+B). omp is not pinned: mise keeps it at the newest release that is at least 7 days old (`minimum_release_age`, [adr/0006](adr/0006-omp-waits-7-days.md)), as every tool but Jocasta itself.
 
 The step `ultron install jocasta` (a default step; it does nothing when `BOSS` isn't `jocasta`) needs no root:
 
@@ -23,7 +23,7 @@ The first thing to do in a fresh boss pane is `/login` (omp's sign-in).
 
 ## Palette
 
-`ultron apply` (and so every `ultron theme`, font change or `ultron install jocasta`) writes `~/.jocasta/agent/palette.json` when `~/.jocasta/agent` exists: `font` (the `FONT` setting) and `colors` (`bg-0`…`bg-3`, `fg`, `fg-2`, `fg-3`, `comment`, `blue`, `cyan`, `yellow`, `red`, `green`, `purple`, `orange`). `fg-3` and `comment` are the theme's `MUTED` colour, or its `FG_DIM` when `MUTED` has less than 3:1 contrast against `BG_ALT` (as in Nord), so dim text stays readable. Jocasta's dock and its windows use them; it reads the file when it starts, so restart it after a change. omp's own panes keep omp's theme (omp has no theme that follows the terminal's colours in both modes).
+`ultron apply` (and so every `ultron theme`, font change or `ultron install jocasta`) writes `~/.jocasta/agent/palette.json` when `~/.jocasta/agent` exists: `font` (the `FONT` setting) and `colors` (`bg-0`…`bg-3`, `fg`, `fg-2`, `fg-3`, `comment`, `blue`, `cyan`, `yellow`, `red`, `green`, `purple`, `orange`). `fg-3` and `comment` are the theme's `MUTED` colour, or its `FG_DIM` when `MUTED` has less than 3:1 contrast against `BG_ALT` (as in Nord), so dim text stays readable. Jocasta's dock and its windows use them and follow the file live: a theme change shows at once, no restart. omp's own panes keep omp's theme (omp has no theme that follows the terminal's colours in both modes).
 
 ## Questions, notifications and the bar
 

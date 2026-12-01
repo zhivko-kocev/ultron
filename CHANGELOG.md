@@ -2,6 +2,12 @@
 
 What changed for people using ultron, newest first. Each version is a `v*` tag; from 0.3.0 on, its release page has the installer ISO.
 
+## Unreleased
+
+- Compressed swap in memory (zram, up to 8 GB) is on, so Jocasta's sleeping and frozen threads leave RAM instead of filling it.
+- bubblewrap is installed for Jocasta's fence around agent threads; `ultron doctor` checks that the fence and the compressed swap work.
+- Agent tools (omp, hunk, node) update only to releases at least 7 days old; Jocasta still arrives on release day.
+
 ## 0.3.1
 
 - Jocasta 0.2's pages are its own windows: review, `show` and morning-brief windows land on workspace 2 and the board on 4, without taking focus, marked in the bar like anything an agent shows you. The routing for Jocasta 0.1's web pages is gone.

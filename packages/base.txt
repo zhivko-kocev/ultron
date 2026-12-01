@@ -44,3 +44,5 @@ vulkan-tools
 xdg-user-dirs
 xdg-utils
 dconf
+bubblewrap
+zram-generator

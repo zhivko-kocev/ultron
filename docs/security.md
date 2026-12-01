@@ -10,6 +10,7 @@ ultron is built for running coding agents as **your own user**, all day, on your
 - **Rootless Docker.** Containers run as you, not as root, and there is no `docker` group (membership in it equals root). `ultron doctor` fails if that changes.
 - **Root needs you, every time.** Agents get a `sudo` that asks through a popup showing the exact command and folder. No password is cached for them: two root commands mean two popups. When you are away, the request also goes to your phone (if phone alerts are set up); the popup waits 10 minutes, then the command fails.
 - **Nothing listens on the internet.** Remote access is Tailscale only; the ntfy server for phone alerts listens on localhost and is published only inside your tailnet, with a password and a token.
+- **A fence around agent threads.** Jocasta runs each thread's agent inside a sandbox built with bubblewrap (ultron installs the tool; Jocasta builds the fence): the file system is read-only except the thread's own worktree and the tools' caches, your SSH keys, keyrings and cloud logins are hidden, and the only network is a private one whose one way out is Jocasta's proxy, which lets through only the hosts on its allowlist. `ultron doctor` checks that the fence can start.
 - **Secrets stay out of git.** Both repos run gitleaks before every commit. Tokens belong in `~/.config/zsh/secrets.zsh` (never tracked).
 
 ## The sudo popup: informed consent, not a wall
@@ -44,7 +45,9 @@ What it is **not**: protection against a hostile program already running as you.
 
 ## If you want a real boundary
 
-Run untrusted agents under a second Linux account or inside a container or VM with only the project folder shared, so they cannot touch your login files or ultron itself. ultron does not set this up yet.
+Jocasta's fence (above) is a real boundary for its threads, with stated limits: a fenced thread's agent still reads and writes its own login store (`~/.omp/agent`, so a fooled thread can use or copy your model logins), Jocasta's data folder stays readable, and a host on the allowlist (GitHub, a package registry) can still receive whatever the thread sends it. The boss window, project panes and any agent you start yourself run unfenced, as you.
+
+For an agent you don't trust at all, use a second Linux account or a container or VM with only the project folder shared, so it cannot touch your login files or ultron itself. ultron does not set that up.
 
 ## Reporting a problem
 

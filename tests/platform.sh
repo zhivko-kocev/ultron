@@ -30,8 +30,9 @@ conf_set LOCAL_AI no
 printf 'Filename Type Size Used Priority\n' >"$ULTRON_SWAPS"
 _apply_platform
 jq -e --arg u "$PWD/bin/ultron" '.version == 1 and .platform == "ultron" and (.platformVersion | length > 0)
-  and .devices == {presence: {command: [$u, "info", "--json"], field: "presence"}}' "$f" >/dev/null ||
-  fail "a bare machine has only presence: $(<"$f")"
+  and .devices == {presence: {command: [$u, "info", "--json"], field: "presence"},
+    attention: {command: [$u, "attention", "--raise"], classes: ["approve", "question", "done", "info"]}}' "$f" >/dev/null ||
+  fail "a bare machine has only presence and attention: $(<"$f")"
 
 printf '#!/bin/sh\n' >"$HOME/bin/bwrap"
 printf '#!/bin/sh\n' >"$HOME/bin/systemd-run"

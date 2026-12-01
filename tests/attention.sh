@@ -149,4 +149,47 @@ bash -c 'source lib/common.sh; source lib/cmd/attentiond.sh; _attn_event close 2
 [[ $(<"$R/new") == $'2\n5' ]] || fail "closing workspace 3's only shown window: marks are $(<"$R/new")"
 bash -c 'source lib/common.sh; source lib/cmd/attentiond.sh; _attn_event close 40'
 [[ $(<"$R/new") == 5 ]] || fail "closing workspace 2's only shown window: marks are $(<"$R/new")"
+
+# Classes: a request keeps its class (default question) and thread as lines 5 and 6, a notification id doesn't
+# drop them, the bar counts by class, and reaching a window logs {raised, reached, class, thread}; a window that
+# closed before the user got there isn't a reach.
+rm -f "$R"/attention/*
+touch "$R/focus"
+mktree 0
+bash -c 'source lib/common.sh; source lib/cmd/attention.sh; attention_raise plan 20 "" approve acme/refunds'
+[[ $(sed -n 5,6p "$R/attention/20") == $'approve\nacme/refunds' ]] || fail "class and thread: $(<"$R/attention/20")"
+sleep 1
+ultron attention --raise 'which db' --class question --thread acme/db extra hook data
+[[ $(sed -n 4,6p "$R/attention/10") == $'7\nquestion\nacme/db' ]] || fail "the notification id dropped class and thread: $(<"$R/attention/10")"
+ultron attention --raise x --class urgent 2>/dev/null && fail "an unknown class was taken"
+sleep 1
+raise 21 'no class'
+[[ $(ultron attention --list | cut -f3,4) == $'plan\tapprove\nwhich db\tquestion\nno class\tquestion' ]] ||
+  fail "list with classes: $(ultron attention --list)"
+bar() { bash -c 'source lib/common.sh; source lib/cmd/status.sh; declare -A col=(); _blocks=(); _status_boss "$@"; printf "%s\n" "${_blocks[0]}"' _ "$@" | jq -r .full_text; }
+[[ $(bar omp 1 0 0) == '● 1 approve · 2 question' ]] || fail "bar: $(bar omp 1 0 0)"
+[[ $(bar jocasta 1 0 0) == 'J ● 1 approve · 2 question' ]] || fail "bar with Jocasta: $(bar jocasta 1 0 0)"
+[[ $(bar jocasta 1 5 0) == 'J ● 5 need you' ]] || fail "bar when Jocasta has more waiting: $(bar jocasta 1 5 0)"
+rm -f "$HOME/.local/share/ultron/attention.jsonl"
+bash -c 'source lib/common.sh; source lib/cmd/attention.sh; attention_seen 20; attention_seen 21 gone'
+jq -e -s 'length == 1 and .[0].class == "approve" and .[0].thread == "acme/refunds" and (.[0].raised | length > 0)
+  and (.[0].reached | length > 0)' "$HOME/.local/share/ultron/attention.jsonl" >/dev/null ||
+  fail "attention.jsonl: $(cat "$HOME/.local/share/ultron/attention.jsonl")"
+# attentiond: Jocasta's blocked line keeps its class and pane; a line without a class is a question.
+rm -f "$R"/attention/*
+log=$t/notifications.jsonl
+: >"$log"
+timeout 15 bash -c 'source lib/common.sh; source lib/cmd/attentiond.sh; _attn_jocasta_log "$1"' _ "$log" &
+tailer=$!
+sleep 0.5
+echo '{"v":1,"at":1,"paneId":"p-7","reason":"blocked","class":"approve","title":"acme: Allow push","body":"","result":"shown"}' >>"$log"
+for ((i = 0; i < 50; i++)); do
+  if [[ -s "$R/attention/10" ]]; then break; fi
+  sleep 0.1
+done
+kill "$tailer" 2>/dev/null || true
+wait "$tailer" 2>/dev/null || true
+[[ $(sed -n '2p;5,6p' "$R/attention/10") == $'acme: Allow push\napprove\np-7' ]] ||
+  fail "attentiond's Jocasta request: $(cat "$R/attention/10" 2>/dev/null)"
+rm "$R/focus"
 echo "attention ok"

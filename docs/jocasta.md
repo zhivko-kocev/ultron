@@ -32,6 +32,7 @@ The first thing to do in a fresh boss pane is `/login` (omp's sign-in).
 | Device | Written when | What Jocasta gets |
 |---|---|---|
 | `presence` | always | `ultron info --json`, field `presence`: `here`, `focus` (focus mode) or `away` (idle or locked) |
+| `attention` | always | `ultron attention --raise`, followed by a title and `--class approve\|question\|done\|info` and `--thread T` |
 | `cell` | `bwrap` is installed | the tool for its fence |
 | `scope` | `systemd-run` exists | the tool for per-thread memory limits |
 | `swap` | a swap device exists | `compressed: true` for zram |
@@ -42,8 +43,8 @@ Jocasta hashes the file: when it changes (after an `ultron update`, for one), Jo
 
 ## Questions, notifications and the bar
 
-- Jocasta writes one JSON line per notification to `~/.local/share/jocasta/data/notifications.jsonl`, questions and Allow requests included. `ultron-attentiond` follows that file: `blocked` becomes a request in the attention queue for the boss window (you are taken there once you stop typing, it gets the urgent mark in focus mode, or it goes to your phone when you are away); `done` and `failed` go to your phone only when you are away; `phase` (Jocasta 0.2 on: a thread changed phase, one line like `acme-api/refunds: review · $1.84`) goes to your phone whenever phone alerts are set up (`ultron install ntfy`), so the phone keeps a running summary of your threads.
-- The bar's `J` block reads `jocasta status --json` every third tick (about every 6 s): grey `J` when running (`J 2 running` while threads work), red `J ✗` when Jocasta doesn't answer, red `J ● 2 need you` while requests or threads wait.
+- Jocasta writes one JSON line per notification to `~/.local/share/jocasta/data/notifications.jsonl`, questions and Allow requests included. `ultron-attentiond` follows that file: `blocked` becomes a request in the attention queue for the boss window (you are taken there once you stop typing, it gets the urgent mark in focus mode, or it goes to your phone when you are away), with Jocasta's class (`approve` for an Allow or a plan approval, else `question`; from Jocasta 0.3) and the thread's pane; `done` and `failed` go to your phone only when you are away; `phase` (Jocasta 0.2 on: a thread changed phase, one line like `acme-api/refunds: review · $1.84`) goes to your phone whenever phone alerts are set up (`ultron install ntfy`), so the phone keeps a running summary of your threads.
+- The bar's `J` block reads `jocasta status --json` every third tick (about every 6 s): grey `J` when running (`J 2 running` while threads work), red `J ✗` when Jocasta doesn't answer, red `J ● 2 approve · 1 question` while requests wait (by class), or `J ● 3 need you` when more threads wait than the queue holds.
 - mako styles Jocasta's notifications (`app-name=Jocasta`, blue border).
 
 ## Pages

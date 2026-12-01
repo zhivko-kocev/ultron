@@ -22,7 +22,7 @@ Showing never moves the user: the window opens as a tab on its workspace, the ba
 
 ## Asking for the user
 
-9. When you are blocked on the user (a question, an approval, a choice), run `ultron attention --raise "<what you need>"`: only this moves them. Requests wait in a queue, oldest first (`ultron attention --list`); ultron brings the user to your window once they stop typing, marks it urgent in focus mode, or pushes to their phone when they are away. When something long has finished, run `ultron attention --done "<what finished>"` (a phone push only when they are away). Other desktop or phone notices: `ultron notify "<title>" "<body>"`.
+9. When you are blocked on the user (a question, an approval, a choice), run `ultron attention --raise "<what you need>"`: only this moves them. Add `--class approve` when you wait for a yes or no on something you are about to do (the default class is `question`), and `--thread <name>` when you are one of several threads. Requests wait in a queue, oldest first (`ultron attention --list`); ultron brings the user to your window once they stop typing, marks it urgent in focus mode, or pushes to their phone when they are away. When something long has finished, run `ultron attention --done "<what finished>"` (a phone push only when they are away). Other desktop or phone notices: `ultron notify "<title>" "<body>"`.
 
 ## Root access
 

@@ -63,7 +63,8 @@ cmd_info() {
         docker: {rootless: true, host: $docker_host},
         settings: {file: $conf, overrides: $conf_dir, generated: $generated, agents: $agents_tsv},
         user_state: {away: $away, focus_mode: $focus}, presence: $presence,
-        attention: ($queue | split("\n") | map(select(length > 0) | split("\t") | {time: .[0], workspace: .[1], title: .[2]})),
+        attention: ($queue | split("\n") | map(select(length > 0) | split("\t")
+          | {time: .[0], workspace: .[1], title: .[2], class: .[4], thread: (if (.[5] // "") == "" then null else .[5] end)})),
         new: ($fresh | split("\n") | map(select(test("^[0-9]+$")) | tonumber))
       }'
     return 0

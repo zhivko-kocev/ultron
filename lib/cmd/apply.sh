@@ -266,7 +266,8 @@ _apply_platform() {
   jq -n --arg u "$ULTRON_ROOT/bin/ultron" --arg v "$version" --argjson cell "$cell" --argjson scope "$scope" \
     --arg swap "$swap" --arg model "$model" --argjson phone "$phone" '
     {version: 1, platform: "ultron", platformVersion: $v, devices: (
-      {presence: {command: [$u, "info", "--json"], field: "presence"}}
+      {presence: {command: [$u, "info", "--json"], field: "presence"},
+       attention: {command: [$u, "attention", "--raise"], classes: ["approve", "question", "done", "info"]}}
       + (if $cell then {cell: {tool: "bwrap"}} else {} end)
       + (if $scope then {scope: {tool: "systemd-run"}} else {} end)
       + (if $swap == "none" then {} else {swap: {compressed: ($swap == "compressed")}} end)

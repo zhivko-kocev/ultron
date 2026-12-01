@@ -68,7 +68,7 @@ _attn_ws_focus() {
   alive=" ${alive//$'\n'/ } "
   for f in "$_ATTN_DIR"/*; do
     [[ -f "$f" && "$alive" != *" ${f##*/} "* ]] || continue
-    attention_seen "${f##*/}"
+    attention_seen "${f##*/}" gone
   done
   show_sweep "$alive"
 }
@@ -122,16 +122,19 @@ _attn_jocasta_window() {
 
 # Jocasta writes one JSON line per notification: reason is blocked, done, failed, event or phase. A phase line
 # (Jocasta 0.2 on) is a thread changing phase, its title one line like "acme-api/refunds: review · $1.84": it goes
-# to the phone only, so the phone holds a running summary of the threads.
+# to the phone only, so the phone holds a running summary of the threads. From Jocasta 0.3 a line has "v": 1 and a
+# class (approve, question, done, info): a blocked line's request keeps its class (question when it has none) and
+# its pane as the thread.
 _attn_jocasta_log() {
-  local line reason title result f
+  local line reason title result class thread f
   tail -n0 -F "$1" 2>/dev/null | while IFS= read -r line; do
-    mapfile -t f < <(jq -r '(.reason // ""), (.title // "" | gsub("[\n\t]"; " ")), (.result // "")' <<<"$line" 2>/dev/null)
-    ((${#f[@]} == 3)) || continue
-    reason=${f[0]} title=${f[1]} result=${f[2]}
+    mapfile -t f < <(jq -r '(.reason // ""), (.title // "" | gsub("[\n\t]"; " ")), (.result // ""),
+      (if .class == "approve" then "approve" else "question" end), (.paneId // "" | tostring | gsub("[\n\t]"; " "))' <<<"$line" 2>/dev/null)
+    ((${#f[@]} == 5)) || continue
+    reason=${f[0]} title=${f[1]} result=${f[2]} class=${f[3]} thread=${f[4]}
     [[ $result == repeat ]] && continue
     case $reason in
-    blocked) attention_raise "$title" ;;
+    blocked) attention_raise "$title" "" "" "$class" "$thread" ;;
     done | failed) attention_done "Thread $reason: $title" ;;
     phase) detach "$ULTRON_ROOT/bin/ultron" notify --phone-only "$title" "" ;;
     esac

@@ -25,6 +25,21 @@ The first thing to do in a fresh boss pane is `/login` (omp's sign-in).
 
 `ultron apply` (and so every `ultron theme`, font change or `ultron install jocasta`) writes `~/.jocasta/agent/palette.json` when `~/.jocasta/agent` exists: `font` (the `FONT` setting) and `colors` (`bg-0`…`bg-3`, `fg`, `fg-2`, `fg-3`, `comment`, `blue`, `cyan`, `yellow`, `red`, `green`, `purple`, `orange`). The text colours follow Jocasta's readability rule on `bg-0`, `bg-1` and `bg-2`: `fg` and `fg-2` have at least 4.5:1 contrast, `fg-3` and `comment` at least 3:1. Each takes the theme's colour (`FG`, `FG_DIM`, `MUTED`) when it passes and otherwise the next brighter one along `MUTED`, `FG_DIM`, `FG` (Nord's `MUTED` becomes its `FG_DIM`), so dim text stays readable. Jocasta's dock and its windows use them and follow the file live: a theme change shows at once, no restart. omp's own panes keep omp's theme (omp has no theme that follows the terminal's colours in both modes).
 
+## Devices
+
+`ultron apply` (and `ultron install jocasta`) also writes Jocasta's device file, `~/.jocasta/agent/platform.json`, when `~/.jocasta/agent` exists ([adr/0007](adr/0007-ultron-writes-jocastas-device-file.md)). It tells Jocasta what this machine offers, as commands Jocasta may run; Jocasta names no platform in its code and treats a device that is missing as "not possible here". Format version 1:
+
+| Device | Written when | What Jocasta gets |
+|---|---|---|
+| `presence` | always | `ultron info --json`, field `presence`: `here`, `focus` (focus mode) or `away` (idle or locked) |
+| `cell` | `bwrap` is installed | the tool for its fence |
+| `scope` | `systemd-run` exists | the tool for per-thread memory limits |
+| `swap` | a swap device exists | `compressed: true` for zram |
+| `localModel` | the local model runs (`LOCAL_AI`) | its endpoint |
+| `phone` | phone alerts are set up | `ultron notify --phone-only`, followed by a title and a body |
+
+Jocasta hashes the file: when it changes (after an `ultron update`, for one), Jocasta holds new launches until you allow the new file once. An unchanged file is never rewritten.
+
 ## Questions, notifications and the bar
 
 - Jocasta writes one JSON line per notification to `~/.local/share/jocasta/data/notifications.jsonl`, questions and Allow requests included. `ultron-attentiond` follows that file: `blocked` becomes a request in the attention queue for the boss window (you are taken there once you stop typing, it gets the urgent mark in focus mode, or it goes to your phone when you are away); `done` and `failed` go to your phone only when you are away; `phase` (Jocasta 0.2 on: a thread changed phase, one line like `acme-api/refunds: review · $1.84`) goes to your phone whenever phone alerts are set up (`ultron install ntfy`), so the phone keeps a running summary of your threads.

@@ -245,6 +245,37 @@ _apply_palette() {
   mv -fT "$tmp" "$dir/palette.json"
 }
 
+# _apply_platform: Jocasta's device file (~/.jocasta/agent/platform.json, version 1), written atomically when Jocasta
+# is set up: the devices this machine has, each an argv Jocasta runs or a tool it may use. A device that is missing
+# is "not possible here" for Jocasta. ULTRON_SWAPS replaces /proc/swaps (the self-checks point it at a fake one).
+_apply_platform() {
+  local dir=$HOME/.jocasta/agent tmp version cell=false scope=false swaps swap=none model="" phone=false
+  [[ -d "$dir" ]] || return 0
+  version=$(git -C "$ULTRON_ROOT" describe --tags --always 2>/dev/null || echo unknown)
+  if have bwrap; then cell=true; fi
+  if have systemd-run; then scope=true; fi
+  swaps=$(tail -n +2 "${ULTRON_SWAPS:-/proc/swaps}" 2>/dev/null || true)
+  if [[ $'\n'"$swaps" == *$'\n/dev/zram'* ]]; then
+    swap=compressed
+  elif [[ -n "$swaps" ]]; then
+    swap=plain
+  fi
+  if local_ai_on; then model=http://127.0.0.1:11434; fi
+  if ntfy_load; then phone=true; fi
+  tmp=$(mktemp "$dir/.platform.json.XXXXXX")
+  jq -n --arg u "$ULTRON_ROOT/bin/ultron" --arg v "$version" --argjson cell "$cell" --argjson scope "$scope" \
+    --arg swap "$swap" --arg model "$model" --argjson phone "$phone" '
+    {version: 1, platform: "ultron", platformVersion: $v, devices: (
+      {presence: {command: [$u, "info", "--json"], field: "presence"}}
+      + (if $cell then {cell: {tool: "bwrap"}} else {} end)
+      + (if $scope then {scope: {tool: "systemd-run"}} else {} end)
+      + (if $swap == "none" then {} else {swap: {compressed: ($swap == "compressed")}} end)
+      + (if $model == "" then {} else {localModel: {endpoint: $model}} end)
+      + (if $phone then {phone: {command: [$u, "notify", "--phone-only"]}} else {} end))}' >"$tmp"
+  # An unchanged file keeps its modification time: Jocasta reads it again only when it changes.
+  if cmp -s "$tmp" "$dir/platform.json" 2>/dev/null; then rm -f "$tmp"; else mv -fT "$tmp" "$dir/platform.json"; fi
+}
+
 cmd_apply() {
   local reload=1 t=$ULTRON_ROOT/templates d=$ULTRON_CONF_DIR mode dark scheme layout variant block font bg
   case ${1:-} in
@@ -273,6 +304,7 @@ cmd_apply() {
   _apply_swayidle
   _apply_effects
   _apply_palette "$font"
+  _apply_platform
   _render "$t/mako.tmpl" "$HOME/.config/mako/config" "FONT=$font"
   _render --append "$d/swaylock" "$t/swaylock.tmpl" "$HOME/.config/swaylock/config"
   _render --append "$d/gtk.ini" "$t/gtk.tmpl" "$HOME/.config/gtk-3.0/settings.ini" "DARK=$dark"

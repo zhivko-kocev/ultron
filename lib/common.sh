@@ -288,6 +288,17 @@ ntfy_load() {
 
 is_away() { [[ -e "$R/away" ]] || pgrep -x swaylock >/dev/null 2>&1; }
 
+# presence: where the user is, for Jocasta's presence device: away (idle or locked), focus (focus mode), else here.
+presence() {
+  if is_away; then
+    echo away
+  elif [[ -e "$R/focus" ]]; then
+    echo focus
+  else
+    echo here
+  fi
+}
+
 # wait_idle SECONDS: wait for the typing guard ($R/idle2); 1 on timeout.
 wait_idle() {
   local limit=$1 waited=0

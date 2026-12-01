@@ -40,4 +40,5 @@ step_jocasta() {
   _apply_check_theme
   _apply_font font
   _apply_palette "$font"
+  _apply_platform
 }

@@ -15,3 +15,5 @@ The words ultron's docs, messages and code use, with one meaning each.
 - **Board**: the live page of running threads on workspace 4.
 - **Fence**: Jocasta's sandbox around a thread's agent (bubblewrap, a private network, an allowlist of hosts). ultron ships the tool; Jocasta builds the fence.
 - **Compressed swap**: swap kept in memory, compressed (zram), where sleeping and frozen threads go.
+- **Device file**: `~/.jocasta/agent/platform.json`, what ultron tells Jocasta this machine offers (presence, fence tool, swap, phone…). A **device** is one entry in it.
+- **Presence**: where the user is, as Jocasta sees it: `here`, `focus` (focus mode) or `away` (idle or locked).

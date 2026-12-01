@@ -5,7 +5,7 @@ description: Use on an ultron PC to show the user something (diff, web page, fil
 
 # ultron
 
-This PC runs ultron (Arch + sway). The user works on numbered workspaces; you may open things only on 2 (review), 3 (web) and 4 (watch), and only through the commands below. Run `ultron info --json` to learn the machine: the boss, the browser, the workspace map, the local model, Docker, what waits for the user, and whether they are away or in focus mode.
+This PC runs ultron (Arch + sway). The user works on numbered workspaces; you may open things only on 2 (review), 3 (web) and 4 (watch), and only through the commands below. Run `ultron info --json` to learn the machine: the boss, the browser, the workspace map, the local model, Docker, what waits for the user, and where they are (`presence`: `here`, `focus` or `away`).
 
 ## Showing things to the user
 

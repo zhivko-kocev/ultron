@@ -54,7 +54,7 @@ cmd_info() {
       --arg docker_host "$docker_host" \
       --arg conf "$ULTRON_CONF" --arg conf_dir "$ULTRON_CONF_DIR" --arg generated "$ULTRON_GEN" \
       --arg agents_tsv "$ULTRON_CONF_DIR/agents.tsv" \
-      --argjson away "$away" --argjson focus "$focus" \
+      --argjson away "$away" --argjson focus "$focus" --arg presence "$(presence)" \
       '{
         ultron: $version, user: $user, host: $host,
         boss: $boss, browser: $browser, theme: $theme,
@@ -62,7 +62,7 @@ cmd_info() {
         local_ai: {enabled: $ai_on, model: $model, endpoint: "http://127.0.0.1:11434"},
         docker: {rootless: true, host: $docker_host},
         settings: {file: $conf, overrides: $conf_dir, generated: $generated, agents: $agents_tsv},
-        user_state: {away: $away, focus_mode: $focus},
+        user_state: {away: $away, focus_mode: $focus}, presence: $presence,
         attention: ($queue | split("\n") | map(select(length > 0) | split("\t") | {time: .[0], workspace: .[1], title: .[2]})),
         new: ($fresh | split("\n") | map(select(test("^[0-9]+$")) | tonumber))
       }'

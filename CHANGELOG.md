@@ -7,6 +7,7 @@ What changed for people using ultron, newest first. Each version is a `v*` tag; 
 - Compressed swap in memory (zram, up to 8 GB) is on, so Jocasta's sleeping and frozen threads leave RAM instead of filling it.
 - bubblewrap is installed for Jocasta's fence around agent threads; `ultron doctor` checks that the fence and the compressed swap work.
 - Agent tools (omp, hunk, node) update only to releases at least 7 days old; Jocasta still arrives on release day.
+- Jocasta's colours pass Jocasta's own readability rule on every theme: text 4.5:1, dim text and comments 3:1 on each background.
 
 ## 0.3.1
 

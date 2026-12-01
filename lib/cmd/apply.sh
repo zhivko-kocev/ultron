@@ -196,15 +196,16 @@ _apply_effects() {
   } | _apply_write "$ULTRON_GEN/effects.conf"
 }
 
-# _contrast_ok FG BG: whether two hex colours (no #) have a WCAG contrast ratio of at least 3:1.
+# _contrast_ok FG BG [LEAST]: whether two hex colours (no #) have a WCAG contrast ratio of at least LEAST (default 3).
+# The formula is Jocasta's (sRGB relative luminance, 0.03928 knee).
 _contrast_ok() {
   local c v=()
   for c in "$1" "$2"; do v+=($((16#${c:0:2})) $((16#${c:2:2})) $((16#${c:4:2}))); done
-  awk -v s="${v[*]}" 'function lin(c) { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ^ 2.4 }
+  awk -v s="${v[*]}" -v least="${3:-3}" 'function lin(c) { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ^ 2.4 }
     function lum(r, g, b) { return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) }
     BEGIN { split(s, v, " "); a = lum(v[1], v[2], v[3]); b = lum(v[4], v[5], v[6])
       if (a < b) { t = a; a = b; b = t }
-      exit !((a + 0.05) / (b + 0.05) >= 3) }'
+      exit !((a + 0.05) / (b + 0.05) >= least + 0) }'
 }
 
 # _apply_dim BG: the theme's MUTED, or FG_DIM when MUTED is unreadable on BG (under 3:1, as in Nord).
@@ -212,17 +213,34 @@ _apply_dim() {
   if _contrast_ok "${_THEME[MUTED]}" "$1"; then echo "${_THEME[MUTED]}"; else echo "${_THEME[FG_DIM]}"; fi
 }
 
-# _apply_palette FONT: the theme's colours and the font for Jocasta (~/.jocasta/agent/palette.json, read when
-# Jocasta starts), written only when Jocasta is set up. Needs theme_load first; FONT is _apply_font's checked name.
-# fg-3 and comment are _apply_dim on BG_ALT.
+# _apply_text LEAST CANDIDATE...: the first candidate colour with at least LEAST contrast on every ground of Jocasta's
+# palette (bg-0 = BG, bg-1 and bg-2 = BG_ALT); the last one when none passes.
+_apply_text() {
+  local least=$1 c
+  shift
+  for c in "$@"; do
+    if _contrast_ok "$c" "${_THEME[BG]}" "$least" && _contrast_ok "$c" "${_THEME[BG_ALT]}" "$least"; then
+      echo "$c"
+      return 0
+    fi
+  done
+  echo "${!#}"
+}
+
+# _apply_palette FONT: the theme's colours and the font for Jocasta (~/.jocasta/agent/palette.json, followed live by
+# Jocasta), written only when Jocasta is set up. Needs theme_load first; FONT is _apply_font's checked name.
+# The text colours pass Jocasta's rule on bg-0, bg-1 and bg-2: 4.5:1 for fg and fg-2, 3:1 for fg-3 and comment, each
+# falling back along MUTED, FG_DIM, FG.
 _apply_palette() {
-  local dir=$HOME/.jocasta/agent tmp dim
+  local dir=$HOME/.jocasta/agent tmp fg fg2 dim
   [[ -d "$dir" ]] || return 0
-  dim=$(_apply_dim "${_THEME[BG_ALT]}")
+  fg=$(_apply_text 4.5 "${_THEME[FG]}")
+  fg2=$(_apply_text 4.5 "${_THEME[FG_DIM]}" "${_THEME[FG]}")
+  dim=$(_apply_text 3 "${_THEME[MUTED]}" "${_THEME[FG_DIM]}" "${_THEME[FG]}")
   tmp=$(mktemp "$dir/.palette.json.XXXXXX")
   printf '{"font": "%s", "colors": {"bg-0": "#%s", "bg-1": "#%s", "bg-2": "#%s", "bg-3": "#%s", "fg": "#%s", "fg-2": "#%s", "fg-3": "#%s", "comment": "#%s", "blue": "#%s", "cyan": "#%s", "yellow": "#%s", "red": "#%s", "green": "#%s", "purple": "#%s", "orange": "#%s"}}\n' \
-    "$1" "${_THEME[BG]}" "${_THEME[BG_ALT]}" "${_THEME[BG_ALT]}" "${_THEME[BG_SEL]}" "${_THEME[FG]}" \
-    "${_THEME[FG_DIM]}" "$dim" "$dim" "${_THEME[C12]}" "${_THEME[C14]}" "${_THEME[C11]}" \
+    "$1" "${_THEME[BG]}" "${_THEME[BG_ALT]}" "${_THEME[BG_ALT]}" "${_THEME[BG_SEL]}" "$fg" \
+    "$fg2" "$dim" "$dim" "${_THEME[C12]}" "${_THEME[C14]}" "${_THEME[C11]}" \
     "${_THEME[C9]}" "${_THEME[C10]}" "${_THEME[C13]}" "${_THEME[ACCENT_ALT]}" >"$tmp"
   mv -fT "$tmp" "$dir/palette.json"
 }

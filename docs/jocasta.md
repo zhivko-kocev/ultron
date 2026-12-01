@@ -23,7 +23,7 @@ The first thing to do in a fresh boss pane is `/login` (omp's sign-in).
 
 ## Palette
 
-`ultron apply` (and so every `ultron theme`, font change or `ultron install jocasta`) writes `~/.jocasta/agent/palette.json` when `~/.jocasta/agent` exists: `font` (the `FONT` setting) and `colors` (`bg-0`…`bg-3`, `fg`, `fg-2`, `fg-3`, `comment`, `blue`, `cyan`, `yellow`, `red`, `green`, `purple`, `orange`). `fg-3` and `comment` are the theme's `MUTED` colour, or its `FG_DIM` when `MUTED` has less than 3:1 contrast against `BG_ALT` (as in Nord), so dim text stays readable. Jocasta's dock and its windows use them and follow the file live: a theme change shows at once, no restart. omp's own panes keep omp's theme (omp has no theme that follows the terminal's colours in both modes).
+`ultron apply` (and so every `ultron theme`, font change or `ultron install jocasta`) writes `~/.jocasta/agent/palette.json` when `~/.jocasta/agent` exists: `font` (the `FONT` setting) and `colors` (`bg-0`…`bg-3`, `fg`, `fg-2`, `fg-3`, `comment`, `blue`, `cyan`, `yellow`, `red`, `green`, `purple`, `orange`). The text colours follow Jocasta's readability rule on `bg-0`, `bg-1` and `bg-2`: `fg` and `fg-2` have at least 4.5:1 contrast, `fg-3` and `comment` at least 3:1. Each takes the theme's colour (`FG`, `FG_DIM`, `MUTED`) when it passes and otherwise the next brighter one along `MUTED`, `FG_DIM`, `FG` (Nord's `MUTED` becomes its `FG_DIM`), so dim text stays readable. Jocasta's dock and its windows use them and follow the file live: a theme change shows at once, no restart. omp's own panes keep omp's theme (omp has no theme that follows the terminal's colours in both modes).
 
 ## Questions, notifications and the bar
 

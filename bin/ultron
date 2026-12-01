@@ -42,8 +42,9 @@ Agents
   guide               the rules of this machine, for agents
   info [--json]       facts about this machine, for agents
   show review|watch|web|file|code|list|close   show something on workspace 2 / 3 / 4 (never moves the user)
-  attention [--raise TITLE|--done TITLE|--list]  tell the user an agent needs them / has finished
+  attention [--raise TITLE [--class C] [--thread T]|--done TITLE|--list]  tell the user an agent needs them / has finished
   notify [--phone|--phone-only] [--urgent] TITLE BODY
+  secret get|set|rm NAME | list   tokens for agents' tools, in the login keyring
   boss [--start]      start or show the boss window
   task                new thread (when the boss is Jocasta)
 

@@ -12,6 +12,7 @@ ultron is built for running coding agents as **your own user**, all day, on your
 - **Nothing listens on the internet.** Remote access is Tailscale only; the ntfy server for phone alerts listens on localhost and is published only inside your tailnet, with a password and a token.
 - **A fence around agent threads.** Jocasta runs each thread's agent inside a sandbox built with bubblewrap (ultron installs the tool; Jocasta builds the fence): the file system is read-only except the thread's own worktree and the tools' caches, your SSH keys, keyrings and cloud logins are hidden, and the only network is a private one whose one way out is Jocasta's proxy, which lets through only the hosts on its allowlist. `ultron doctor` checks that the fence can start.
 - **Secrets stay out of git.** Both repos run gitleaks before every commit. Tokens belong in `~/.config/zsh/secrets.zsh` (never tracked).
+- **Agents' tool secrets live in your keyring.** Tokens that agents' tools need (Jocasta's calendar link, mail app password and Jira token) are kept in your login keyring with `ultron secret set NAME` (the secret comes on stdin) and read with `ultron secret get NAME`, not in a file or in a process's environment where every program you run could read them. The keyring unlocks with your login. Jocasta reads them through its device file; inside its fence the keyring is out of reach.
 
 ## The sudo popup: informed consent, not a wall
 

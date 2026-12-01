@@ -35,6 +35,7 @@ The first thing to do in a fresh boss pane is `/login` (omp's sign-in).
 | `attention` | always | `ultron attention --raise`, followed by a title and `--class approve\|question\|done\|info` and `--thread T` |
 | `cell` | `bwrap` is installed | the tool for its fence |
 | `scope` | `systemd-run` exists | the tool for per-thread memory limits |
+| `secrets` | `secret-tool` is installed | `ultron secret get NAME` (exit 1: none) and `ultron secret set NAME` (the secret on stdin), in the login keyring |
 | `swap` | a swap device exists | `compressed: true` for zram |
 | `localModel` | the local model runs (`LOCAL_AI`) | its endpoint |
 | `phone` | phone alerts are set up | `ultron notify --phone-only`, followed by a title and a body |

@@ -34,16 +34,17 @@ jq -e --arg u "$PWD/bin/ultron" '.version == 1 and .platform == "ultron" and (.p
     attention: {command: [$u, "attention", "--raise"], classes: ["approve", "question", "done", "info"]}}' "$f" >/dev/null ||
   fail "a bare machine has only presence and attention: $(<"$f")"
 
-printf '#!/bin/sh\n' >"$HOME/bin/bwrap"
-printf '#!/bin/sh\n' >"$HOME/bin/systemd-run"
-chmod +x "$HOME/bin/bwrap" "$HOME/bin/systemd-run"
+for c in bwrap systemd-run secret-tool; do
+  printf '#!/bin/sh\n' >"$HOME/bin/$c"
+  chmod +x "$HOME/bin/$c"
+done
 printf 'Filename Type Size Used Priority\n/dev/zram0 partition 8388604 0 100\n' >"$ULTRON_SWAPS"
 printf 'NTFY_URL=http://127.0.0.1:2586\nNTFY_TOKEN=tk_x\n' >"$NTFY_ENV"
 conf_set LOCAL_AI yes
 _apply_platform
 jq -e --arg u "$PWD/bin/ultron" '.devices.cell == {tool: "bwrap"} and .devices.scope == {tool: "systemd-run"}
   and .devices.swap == {compressed: true} and .devices.localModel == {endpoint: "http://127.0.0.1:11434"}
-  and .devices.phone == {command: [$u, "notify", "--phone-only"]}' "$f" >/dev/null ||
+  and .devices.phone == {command: [$u, "notify", "--phone-only"]} and .devices.secrets == {command: [$u, "secret"]}' "$f" >/dev/null ||
   fail "devices: $(<"$f")"
 printf 'Filename Type Size Used Priority\n/swap/file file 8388604 0 -2\n' >"$ULTRON_SWAPS"
 _apply_platform

@@ -249,11 +249,12 @@ _apply_palette() {
 # is set up: the devices this machine has, each an argv Jocasta runs or a tool it may use. A device that is missing
 # is "not possible here" for Jocasta. ULTRON_SWAPS replaces /proc/swaps (the self-checks point it at a fake one).
 _apply_platform() {
-  local dir=$HOME/.jocasta/agent tmp version cell=false scope=false swaps swap=none model="" phone=false
+  local dir=$HOME/.jocasta/agent tmp version cell=false scope=false secrets=false swaps swap=none model="" phone=false
   [[ -d "$dir" ]] || return 0
   version=$(git -C "$ULTRON_ROOT" describe --tags --always 2>/dev/null || echo unknown)
   if have bwrap; then cell=true; fi
   if have systemd-run; then scope=true; fi
+  if have secret-tool; then secrets=true; fi
   swaps=$(tail -n +2 "${ULTRON_SWAPS:-/proc/swaps}" 2>/dev/null || true)
   if [[ $'\n'"$swaps" == *$'\n/dev/zram'* ]]; then
     swap=compressed
@@ -264,12 +265,13 @@ _apply_platform() {
   if ntfy_load; then phone=true; fi
   tmp=$(mktemp "$dir/.platform.json.XXXXXX")
   jq -n --arg u "$ULTRON_ROOT/bin/ultron" --arg v "$version" --argjson cell "$cell" --argjson scope "$scope" \
-    --arg swap "$swap" --arg model "$model" --argjson phone "$phone" '
+    --argjson secrets "$secrets" --arg swap "$swap" --arg model "$model" --argjson phone "$phone" '
     {version: 1, platform: "ultron", platformVersion: $v, devices: (
       {presence: {command: [$u, "info", "--json"], field: "presence"},
        attention: {command: [$u, "attention", "--raise"], classes: ["approve", "question", "done", "info"]}}
       + (if $cell then {cell: {tool: "bwrap"}} else {} end)
       + (if $scope then {scope: {tool: "systemd-run"}} else {} end)
+      + (if $secrets then {secrets: {command: [$u, "secret"]}} else {} end)
       + (if $swap == "none" then {} else {swap: {compressed: ($swap == "compressed")}} end)
       + (if $model == "" then {} else {localModel: {endpoint: $model}} end)
       + (if $phone then {phone: {command: [$u, "notify", "--phone-only"]}} else {} end))}' >"$tmp"

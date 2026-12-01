@@ -5,6 +5,8 @@
 
 # shellcheck source=attention.sh
 source "$ULTRON_ROOT/lib/cmd/attention.sh"
+# shellcheck source=../jocasta-abi.sh
+source "$ULTRON_ROOT/lib/jocasta-abi.sh"
 
 _blocks=()
 
@@ -49,7 +51,7 @@ cmd_status() {
 
   local tick=0 first=1 boss="" local_ai="" ai="" ts="" ts_on=0 joc_up=1 joc_need=0 joc_run=0
   local prev_total=0 prev_idle=0 total idle cpu=0 user nice sys idl iow irq sirq steal _rest
-  local key val _unit mem_total mem_avail used10 out vol clock bat cap bstate f line b fresh=()
+  local key val _unit mem_total mem_avail used10 out vol clock bat cap bstate f line b fresh=() jst=()
 
   printf '{"version":1}\n[\n'
   while :; do
@@ -78,8 +80,9 @@ cmd_status() {
       joc_up=0 joc_need=0 joc_run=0
       if out=$(timeout 2 jocasta status --json 2>/dev/null); then
         joc_up=1
-        if [[ "$out" =~ \"needsYou\":[[:space:]]*([0-9]+) ]]; then joc_need=${BASH_REMATCH[1]}; fi
-        if [[ "$out" =~ \"underway\":[[:space:]]*([0-9]+) ]]; then joc_run=${BASH_REMATCH[1]}; fi
+        mapfile -t jst < <(jabi_status "$out")
+        if [[ "${jst[1]-}" =~ ^[0-9]+$ ]]; then joc_need=${jst[1]}; fi
+        if [[ "${jst[2]-}" =~ ^[0-9]+$ ]]; then joc_run=${jst[2]}; fi
       fi
     fi
 

@@ -36,4 +36,6 @@ Commands that only read or write under `$HOME` can be tried with a throwaway hom
 
 Self-checks (plain bash, no root, no desktop): `bash tests/run`. Each `tests/*.sh` prints `<name> ok`; the GitHub check workflow runs shellcheck and them on every push.
 
-Before a pull request: `shellcheck -x bin/ultron lib/*.sh lib/*/*.sh bootstrap.sh vm/ultron-vm system/usr/lib/ultron/* home/bin/.local/bin/ask home/agentbin/.local/lib/ultron/agent-bin/sudo iso/build tests/run tests/*.sh`, `bash tests/run`, a fresh VM install with `ultron doctor` showing no FAIL, and `ultron update` run once on that VM.
+Before a pull request: `shellcheck -x bin/ultron lib/*.sh lib/*/*.sh bootstrap.sh vm/ultron-vm system/usr/lib/ultron/* home/bin/.local/bin/ask home/agentbin/.local/lib/ultron/agent-bin/sudo iso/build tests/run tests/update-jocasta-abi tests/*.sh tests/live/*.sh`, `bash tests/run`, a fresh VM install with `ultron doctor` showing no FAIL, and `ultron update` run once on that VM.
+
+Jocasta's formats are read only through `lib/jocasta-abi.sh`. `tests/jocasta-abi.sh` runs it over Jocasta's samples in `tests/fixtures/jocasta-abi/` (Jocasta's CI runs it over its own); when Jocasta's `docs/abi.md` changes, run `tests/update-jocasta-abi ~/Projects/jocasta`. `tests/live/` holds checks that need a desktop: run them inside the VM, never in `tests/run`.

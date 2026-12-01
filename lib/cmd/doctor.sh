@@ -5,6 +5,8 @@
 
 # shellcheck source=install.sh
 source "$ULTRON_ROOT/lib/cmd/install.sh"
+# shellcheck source=../jocasta-abi.sh
+source "$ULTRON_ROOT/lib/jocasta-abi.sh"
 
 _D_FAILS=0 _D_WARNS=0
 
@@ -173,6 +175,37 @@ _check_jocasta() {
   if [[ "$boss" == jocasta ]] && ! compgen -G "$HOME/.jocasta/agent/setup/*.json" >/dev/null; then
     _fail "jocasta setup never ran: ultron install jocasta"
   fi
+  _check_jocasta_abi
+}
+
+# _check_jocasta_abi: the files ultron writes for Jocasta read as Jocasta expects, and a running Jocasta speaks
+# status schema 1 (lib/jocasta-abi.sh). A Jocasta from before 0.3 has no schema: a warning, not a failure.
+_check_jocasta_abi() {
+  local agent=$HOME/.jocasta/agent out f=()
+  if [[ -e "$agent/platform.json" ]]; then
+    if [[ $(jabi_platform_version "$agent/platform.json") == 1 ]]; then
+      _pass "Jocasta's device file is version 1"
+    else
+      _fail "Jocasta's device file isn't version 1 ($agent/platform.json): ultron apply"
+    fi
+  fi
+  if [[ -e "$agent/palette.json" ]]; then
+    if jabi_palette_ok "$agent/palette.json"; then
+      _pass "Jocasta's palette parses"
+    else
+      _fail "Jocasta's palette doesn't parse ($agent/palette.json): ultron apply"
+    fi
+  fi
+  out=$(timeout 3 jocasta status --json 2>/dev/null) || {
+    _info "Jocasta isn't running: its status schema wasn't checked"
+    return 0
+  }
+  mapfile -t f < <(jabi_status "$out")
+  case ${f[0]-0} in
+  1) _pass "Jocasta's status --json has schema 1" ;;
+  0) _warnl "Jocasta's status --json has no schema (a Jocasta before 0.3): ultron update" ;;
+  *) _fail "Jocasta's status --json has schema ${f[0]}, not the 1 this ultron reads: ultron update" ;;
+  esac
 }
 
 # _check_fence: Jocasta fences agent threads with bubblewrap: a cell with no network must start as the user.

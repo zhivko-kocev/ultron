@@ -4,6 +4,9 @@
 # (Jocasta asks your Allow in its terminal); else, or when Jocasta refuses it, it is a Jocasta friction note for the
 # improvement loop, in $JOCASTA_NOTES.
 
+# shellcheck source=../jocasta-abi.sh
+source "$ULTRON_ROOT/lib/jocasta-abi.sh"
+
 # _note_file TITLE TEXT: one friction note line in $JOCASTA_NOTES.
 _note_file() {
   mkdir -p "${JOCASTA_NOTES%/*}"
@@ -12,9 +15,10 @@ _note_file() {
 
 # _note_front: the project Jocasta has in front, empty when Jocasta doesn't answer or has none.
 _note_front() {
-  local out
+  local out f=()
   out=$(timeout 2 jocasta status --json 2>/dev/null) || return 0
-  jq -r '.front.project // "" | strings' <<<"$out" 2>/dev/null || true
+  mapfile -t f < <(jabi_status "$out")
+  printf '%s\n' "${f[3]-}"
 }
 
 cmd_note() {

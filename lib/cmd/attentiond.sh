@@ -10,6 +10,8 @@
 source "$ULTRON_ROOT/lib/cmd/attention.sh"
 # shellcheck source=show.sh
 source "$ULTRON_ROOT/lib/cmd/show.sh"
+# shellcheck source=../jocasta-abi.sh
+source "$ULTRON_ROOT/lib/jocasta-abi.sh"
 
 cmd_attentiond() {
   ensure_rundir
@@ -128,8 +130,7 @@ _attn_jocasta_window() {
 _attn_jocasta_log() {
   local line reason title result class thread f
   tail -n0 -F "$1" 2>/dev/null | while IFS= read -r line; do
-    mapfile -t f < <(jq -r '(.reason // ""), (.title // "" | gsub("[\n\t]"; " ")), (.result // ""),
-      (if .class == "approve" then "approve" else "question" end), (.paneId // "" | tostring | gsub("[\n\t]"; " "))' <<<"$line" 2>/dev/null)
+    mapfile -t f < <(jabi_notification "$line")
     ((${#f[@]} == 5)) || continue
     reason=${f[0]} title=${f[1]} result=${f[2]} class=${f[3]} thread=${f[4]}
     [[ $result == repeat ]] && continue

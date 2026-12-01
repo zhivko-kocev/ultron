@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# tests/update-jocasta-abi CHECKOUT: copy Jocasta's interface samples (CHECKOUT/tests/abi-samples/) into
+# tests/fixtures/jocasta-abi/, and the commit they come from into its VERSION. Run it when Jocasta's docs/abi.md
+# changes, then bash tests/jocasta-abi.sh.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+src=${1:?usage: tests/update-jocasta-abi JOCASTA_CHECKOUT}/tests/abi-samples
+[[ -d "$src" ]] || {
+  echo "update-jocasta-abi: $src doesn't exist: give the folder of a Jocasta checkout from 0.3 on" >&2
+  exit 1
+}
+dst=tests/fixtures/jocasta-abi
+commit=$(git -C "$1" rev-parse HEAD)
+rm -rf "$dst"
+mkdir -p "$dst"
+cp "$src"/* "$dst/"
+printf 'Copied from Jocasta %s (tests/abi-samples/) by tests/update-jocasta-abi.\n' "$commit" >"$dst/VERSION"
+echo "tests/fixtures/jocasta-abi: Jocasta's samples at $commit"

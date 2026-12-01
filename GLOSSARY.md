@@ -17,3 +17,4 @@ The words ultron's docs, messages and code use, with one meaning each.
 - **Compressed swap**: swap kept in memory, compressed (zram), where sleeping and frozen threads go.
 - **Device file**: `~/.jocasta/agent/platform.json`, what ultron tells Jocasta this machine offers (presence, fence tool, swap, phone…). A **device** is one entry in it.
 - **Presence**: where the user is, as Jocasta sees it: `here`, `focus` (focus mode) or `away` (idle or locked).
+- **Bench**: the windows for working on a folder by hand: the editor on it, a shell in it and Jocasta's page (`ultron bench`).

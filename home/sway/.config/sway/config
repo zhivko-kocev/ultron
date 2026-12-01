@@ -176,6 +176,7 @@ bindsym $mod+n exec ultron task
 bindsym $mod+Shift+s exec ultron snap
 bindsym $mod+m exec ultron focus toggle
 bindsym $mod+Shift+j exec ultron note jocasta
+bindsym $mod+v exec ultron voice
 
 # Your overrides (bindings, outputs, inputs, window rules) come last, so they win.
 include ~/.config/ultron/sway/*.conf

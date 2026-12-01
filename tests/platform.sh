@@ -31,8 +31,9 @@ printf 'Filename Type Size Used Priority\n' >"$ULTRON_SWAPS"
 _apply_platform
 jq -e --arg u "$PWD/bin/ultron" '.version == 1 and .platform == "ultron" and (.platformVersion | length > 0)
   and .devices == {presence: {command: [$u, "info", "--json"], field: "presence"},
-    attention: {command: [$u, "attention", "--raise"], classes: ["approve", "question", "done", "info"]}}' "$f" >/dev/null ||
-  fail "a bare machine has only presence and attention: $(<"$f")"
+    attention: {command: [$u, "attention", "--raise"], classes: ["approve", "question", "done", "info"]},
+    bench: {command: [$u, "bench"]}}' "$f" >/dev/null ||
+  fail "a bare machine has only presence, attention and bench: $(<"$f")"
 
 for c in bwrap systemd-run secret-tool; do
   printf '#!/bin/sh\n' >"$HOME/bin/$c"

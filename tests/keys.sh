@@ -25,6 +25,9 @@ grep -qxF 'Super+0 — workspace 10:sys · Workspaces' <<<"$list" || fail "Super
 grep -qxF 'Super+Shift+F — nautilus · yours' <<<"$list" || fail "an override doesn't replace the key"
 grep -qxF 'Super+G — ultron webapp open github · yours' <<<"$list" || fail "a new key of yours is missing"
 (($(grep -c '^Super+Shift+F ' <<<"$list") == 1)) || fail "Super+Shift+F listed twice"
+# Voice took the first free one of Super+V and Super+Shift+V: Super+V, bound once, to ultron voice.
+[[ $(_keys_list "$sway" | grep '^Super+V ') == 'Super+V — ultron voice · Agentic keys' ]] ||
+  fail "Super+V isn't bound once to ultron voice: $(_keys_list "$sway" | grep '^Super+V ' || true)"
 
 want=$(_keys_list "$sway" | sed -n 's/^\([^ ]*\) — .* · Agentic keys$/\1/p' | sort)
 got=$(sed -n 's/^| \(Super+[^ |]*\) |.*/\1/p' docs/keys.md | sort)

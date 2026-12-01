@@ -127,4 +127,17 @@ bash -c 'source lib/common.sh; source lib/cmd/attentiond.sh; _attn_event new "$1
 logged sway "[con_id=$agent] move container to workspace \"3:web\""
 grep -q $'\tagent-web:'"$agent"$'\t' "$R/shown" || fail "the agent's browser isn't in the registry"
 grep -q 'con_id=1]' "$t/sway.log" && fail "attentiond moved a window that isn't an agent's browser"
+
+# show code takes a folder; the bench opens the editor on it, a shell in it on 4 and Jocasta's page.
+want '^opened on workspace 5' "$(ultron show code "$t/wt1")"
+logged zed "$t/wt1"
+stub jocasta 'echo "$*" >>"$T/jocasta.log"'
+: >"$t/zed.log"
+mkdir -p "$t/wt3"
+SHELL=/bin/zsh ultron bench "$t/wt3" --brief thread-7 >/dev/null
+logged zed "$t/wt3"
+grep -qF -- "--working-directory=$t/wt3 --hold --title=bench wt3 -- /bin/zsh" "$t/setsid.log" ||
+  fail "the bench's shell: $(grep wt3 "$t/setsid.log")"
+logged jocasta "view thread-7"
+ultron bench "$t/nope" 2>/dev/null && fail "bench opened a missing folder"
 echo "show ok"

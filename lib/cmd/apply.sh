@@ -268,7 +268,8 @@ _apply_platform() {
     --argjson secrets "$secrets" --arg swap "$swap" --arg model "$model" --argjson phone "$phone" '
     {version: 1, platform: "ultron", platformVersion: $v, devices: (
       {presence: {command: [$u, "info", "--json"], field: "presence"},
-       attention: {command: [$u, "attention", "--raise"], classes: ["approve", "question", "done", "info"]}}
+       attention: {command: [$u, "attention", "--raise"], classes: ["approve", "question", "done", "info"]},
+       bench: {command: [$u, "bench"]}}
       + (if $cell then {cell: {tool: "bwrap"}} else {} end)
       + (if $scope then {scope: {tool: "systemd-run"}} else {} end)
       + (if $secrets then {secrets: {command: [$u, "secret"]}} else {} end)

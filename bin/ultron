@@ -47,6 +47,8 @@ Agents
   secret get|set|rm NAME | list   tokens for agents' tools, in the login keyring
   boss [--start]      start or show the boss window
   task                new thread (when the boss is Jocasta)
+  bench DIR [--brief ID]   the editor on DIR, a shell in it and Jocasta's page ID, to work by hand
+  voice               start or stop dictation in the boss (Super+V)
 
 Desktop (bound to keys)
   browser [URL]       the everyday browser

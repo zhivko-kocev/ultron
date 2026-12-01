@@ -5,7 +5,7 @@
 #   show watch [--cwd D] [--title T] [--tag T] -- CMD...   terminal on 4 that stays open
 #   show web URL [--ws 2|3|4] [--tag T]                      preview Chromium window (default workspace 3)
 #   show file PATH [--tag T]                                 image, PDF, video, audio or text on 2; HTML as web
-#   show code FILE[:LINE[:COL]]                              the editor (Zed, workspace 5)
+#   show code FILE[:LINE[:COL]] | DIR                        the editor (Zed, workspace 5)
 #   show list                                                ID, workspace, tag and title of each window opened here
 #   show close ID | --tag T                                  close those windows (never anything else)
 # --tag defaults to $ULTRON_TAG, else $JOCASTA_THREAD. A tagged window closes by itself once its folder is gone.
@@ -31,7 +31,7 @@ cmd_show() {
   code) _show_code "$@" ;;
   list) _show_list ;;
   close) _show_close "$@" ;;
-  *) die "usage: ultron show review [--cwd D] [--hold] [--tag T] [-- CMD...] | watch [--cwd D] [--title T] [--tag T] -- CMD... | web URL [--ws 2|3|4] [--tag T] | file PATH [--tag T] | code FILE[:LINE[:COL]] | list | close ID|--tag T" ;;
+  *) die "usage: ultron show review [--cwd D] [--hold] [--tag T] [-- CMD...] | watch [--cwd D] [--title T] [--tag T] -- CMD... | web URL [--ws 2|3|4] [--tag T] | file PATH [--tag T] | code FILE[:LINE[:COL]]|DIR | list | close ID|--tag T" ;;
   esac
 }
 
@@ -269,10 +269,10 @@ _show_file() {
 
 _show_code() {
   local arg=${1:-} f
-  [[ -n "$arg" ]] || die "usage: ultron show code FILE[:LINE[:COL]]"
+  [[ -n "$arg" ]] || die "usage: ultron show code FILE[:LINE[:COL]] | DIR"
   f=$arg
   while [[ ! -e "$f" && "$f" =~ ^(.+):[0-9]+$ ]]; do f=${BASH_REMATCH[1]}; done
-  [[ -f "$f" ]] || die "show code: no such file: $f"
+  [[ -f "$f" || (-d "$f" && "$f" == "$arg") ]] || die "show code: no such file or folder: $f"
   have zeditor || die "show code: Zed isn't installed (sudo pacman -S zed)"
   detach zeditor "$(realpath -- "$f")${arg#"$f"}" 8>&-
   # sway's assign rule puts Zed on workspace 5.

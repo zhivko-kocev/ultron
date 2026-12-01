@@ -33,6 +33,7 @@ The first thing to do in a fresh boss pane is `/login` (omp's sign-in).
 |---|---|---|
 | `presence` | always | `ultron info --json`, field `presence`: `here`, `focus` (focus mode) or `away` (idle or locked) |
 | `attention` | always | `ultron attention --raise`, followed by a title and `--class approve\|question\|done\|info` and `--thread T` |
+| `bench` | always | `ultron bench`, followed by a worktree and `--brief thread-<id>`: the editor on the worktree (5), a shell in it (4) and the thread's page (2), when you take the wheel of a thread |
 | `cell` | `bwrap` is installed | the tool for its fence |
 | `scope` | `systemd-run` exists | the tool for per-thread memory limits |
 | `secrets` | `secret-tool` is installed | `ultron secret get NAME` (exit 1: none) and `ultron secret set NAME` (the secret on stdin), in the login keyring |
@@ -54,7 +55,7 @@ Jocasta's pages are its own windows (`jocasta view <id>`, from Jocasta 0.2): swa
 
 ## Keys
 
-Super+B (boss), Super+N (Jocasta's New thread: Ctrl+B then Alt+N), Super+A (attention queue), Super+Shift+S (screenshot path for the boss), Super+Shift+J (friction note).
+Super+B (boss), Super+N (Jocasta's New thread: Ctrl+B then Alt+N), Super+A (attention queue), Super+Shift+S (screenshot path for the boss), Super+Shift+J (friction note), Super+V (dictation in the boss: it goes to the boss row and presses omp's dictation key, `app.stt.toggle` in `~/.omp/agent/keybindings.yml`, F9 in Jocasta's setup).
 
 ## Switching the boss
 

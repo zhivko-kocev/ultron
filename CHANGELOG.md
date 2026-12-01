@@ -12,6 +12,8 @@ What changed for people using ultron, newest first. Each version is a `v*` tag; 
 - Attention requests have a class (`approve`, `question`, `done`, `info`; `ultron attention --raise TITLE --class C --thread T`) and the bar counts them by class (`● 2 approve · 1 question`). Jocasta's questions and Allow requests come with theirs. Each request you reach is logged with how long it waited (`~/.local/share/ultron/attention.jsonl`).
 - `ultron secret get|set|rm NAME | list` keeps agents' tool tokens in your login keyring; Jocasta reads its calendar, mail and Jira secrets there.
 - A command an agent runs as root takes a bootable snapshot of `/` first (`agent: <the command>`), under the same password; the popup says so. `SNAPSHOT_AGENT_ROOT=0` turns it off.
+- `ultron bench DIR [--brief ID]` lays out a folder for work by hand: Zed on it, a shell in it and Jocasta's page; Jocasta opens it when you take the wheel of a thread. `ultron show code` takes a folder too.
+- Super+V (`ultron voice`) starts or stops dictation in the boss: it goes there and presses omp's dictation key.
 
 ## 0.3.1
 

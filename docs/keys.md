@@ -13,3 +13,4 @@ Press **Super+K** for every key, searchable. `ultron keys` reads them from the s
 | Super+Shift+S | Region screenshot for the boss: saves it, copies its path, goes to the boss |
 | Super+M | Focus mode on / off: nothing moves you, notifications are held, a workspace turns red when an agent needs you |
 | Super+Shift+J | Note a Jocasta friction point (when the boss is Jocasta) |
+| Super+V | Voice: start or stop dictation in the boss (goes to the boss and presses omp's dictation key, F9 with Jocasta) |

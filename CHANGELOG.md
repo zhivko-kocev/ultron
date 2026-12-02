@@ -15,7 +15,7 @@ What changed for people using ultron, newest first. Each version is a `v*` tag; 
 - `ultron bench DIR [--brief ID]` lays out a folder for work by hand: Zed on it, a shell in it and Jocasta's page; Jocasta opens it when you take the wheel of a thread. `ultron show code` takes a folder too.
 - Super+V (`ultron voice`) starts or stops dictation in the boss: it goes there and presses omp's dictation key.
 - Super+Shift+J notes go to the project Jocasta has in front (`jocasta note`) when there is one; otherwise to the Jocasta notes file as before.
-- ultron reads Jocasta's formats in one place (`lib/jocasta-abi.sh`), tested against Jocasta's own samples (`tests/jocasta-abi.sh`; Jocasta's CI runs it too). `ultron doctor` checks that the device file is version 1, the palette parses and a running Jocasta's `status --json` has schema 1.
+- ultron reads Jocasta's formats in one place (`lib/jocasta-abi.sh`), tested against Jocasta's own samples (`tests/jocasta-abi.sh`; Jocasta's CI runs it too). `ultron doctor` checks that the device file is version 1, the palette parses and a running Jocasta's `status --json` has schema 1; a Jocasta older than 0.3, which has no schema, is a FAIL: ultron reads only 0.3's formats.
 
 ## 0.3.1
 

@@ -179,7 +179,8 @@ _check_jocasta() {
 }
 
 # _check_jocasta_abi: the files ultron writes for Jocasta read as Jocasta expects, and a running Jocasta speaks
-# status schema 1 (lib/jocasta-abi.sh). A Jocasta from before 0.3 has no schema: a warning, not a failure.
+# status schema 1 (lib/jocasta-abi.sh). A Jocasta without a schema (from before 0.3) is a failure too: this ultron
+# reads only 0.3's formats.
 _check_jocasta_abi() {
   local agent=$HOME/.jocasta/agent out f=()
   if [[ -e "$agent/platform.json" ]]; then
@@ -203,7 +204,7 @@ _check_jocasta_abi() {
   mapfile -t f < <(jabi_status "$out")
   case ${f[0]-0} in
   1) _pass "Jocasta's status --json has schema 1" ;;
-  0) _warnl "Jocasta's status --json has no schema (a Jocasta before 0.3): ultron update" ;;
+  0) _fail "Jocasta's status --json has no schema, so it is older than 0.3 and this ultron can't read it: ultron update" ;;
   *) _fail "Jocasta's status --json has schema ${f[0]}, not the 1 this ultron reads: ultron update" ;;
   esac
 }

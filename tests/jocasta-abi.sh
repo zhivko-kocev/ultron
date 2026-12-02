@@ -39,11 +39,15 @@ while IFS= read -r line; do
 done <"$s/notifications.jsonl"
 ((n > 0)) || fail "notifications.jsonl is empty"
 
-# status.json: schema 1 and the counts the bar shows.
+# status.json: schema 1, the counts the bar shows and the project in front that notes go to.
 mapfile -t f < <(jabi_status "$(<"$s/status.json")")
 [[ ${f[0]-} == 1 ]] || fail "status.json's schema is '${f[0]-}', not 1"
 jq -e 'has("needsYou") and has("underway") and (.needsYou | type == "number") and (.underway | type == "number")' \
   "$s/status.json" >/dev/null || fail "status.json lacks the numbers needsYou and underway"
+front=$(jq -r '.front.project' "$s/status.json")
+[[ -n ${f[3]-} && ${f[3]} == "$front" ]] || fail "status.json's front project reads as '${f[3]-}', not '$front'"
+mapfile -t f < <(jabi_status "$(jq -c '.front = {project: null, thread: null}' "$s/status.json")")
+[[ -z ${f[3]-} ]] || fail "a front with a null project reads as '${f[3]}'"
 
 # palette.json: Jocasta's sample and the one ultron writes both read as a palette.
 jabi_palette_ok "$s/palette.json" || fail "Jocasta's palette sample doesn't read as a palette"
@@ -112,4 +116,20 @@ done
 kill "$tailer" 2>/dev/null || true
 wait "$tailer" 2>/dev/null || true
 grep -q 'notify --phone-only' "$t/setsid.log" || fail "a phase line didn't go to the phone"
+
+# ultron doctor: a running Jocasta whose status has schema 1 passes; one without a schema (older than 0.3) or with
+# another schema fails.
+stub jocasta 'cat "$T/status-now.json"'
+# shellcheck source=../lib/cmd/doctor.sh
+source lib/cmd/doctor.sh
+# doctor_says STATUS WANT: _check_jocasta_abi's status line for STATUS starts with WANT.
+doctor_says() {
+  local got
+  printf '%s\n' "$1" >"$t/status-now.json"
+  got=$(_check_jocasta_abi | grep "status --json")
+  [[ $got == "$2"* ]] || fail "doctor on status $1 says: $got"
+}
+doctor_says "$(<"$s/status.json")" PASS
+doctor_says "$(jq -c 'del(.schema)' "$s/status.json")" FAIL
+doctor_says "$(jq -c '.schema = 2' "$s/status.json")" FAIL
 echo "jocasta-abi ok"

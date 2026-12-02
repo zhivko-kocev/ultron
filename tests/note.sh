@@ -33,11 +33,12 @@ wait_for() {
   fail "nothing reached $1"
 }
 
-echo '{"schema": 1, "running": true, "front": {"project": "acme-api", "thread": "refunds"}}' >"$t/status.json"
+# Jocasta's own status sample (tests/fixtures/jocasta-abi/), whose front project is acme.
+cp tests/fixtures/jocasta-abi/status.json "$t/status.json"
 bin/ultron note jocasta
 wait_for "$t/jocasta.log"
-[[ $(<"$t/jocasta.log") == 'acme-api|retry the upload' ]] || fail "jocasta note got: $(<"$t/jocasta.log")"
-grep -q 'Note for acme-api' "$t/fuzzel.log" || fail "the prompt doesn't name the project"
+[[ $(<"$t/jocasta.log") == 'acme|retry the upload' ]] || fail "jocasta note got: $(<"$t/jocasta.log")"
+grep -q 'Note for acme' "$t/fuzzel.log" || fail "the prompt doesn't name the project"
 [[ ! -e $notes ]] || fail "a note Jocasta took also went to the file"
 
 NOTE_EXIT=1 bin/ultron note jocasta
@@ -45,7 +46,7 @@ wait_for "$notes"
 grep -q '\[editor\] retry the upload$' "$notes" || fail "a refused note isn't in the file: $(<"$notes")"
 
 rm -f "$notes"
-echo '{"schema": 1, "running": true, "front": null}' >"$t/status.json"
+jq '.front = {project: null, thread: null}' tests/fixtures/jocasta-abi/status.json >"$t/status.json"
 bin/ultron note jocasta
 grep -q '\[editor\] retry the upload$' "$notes" || fail "with nothing in front the note isn't in the file"
 rm -f "$notes" "$t/status.json"

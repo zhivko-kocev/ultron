@@ -47,6 +47,7 @@ Jocasta hashes the file: when it changes (after an `ultron update`, for one), Jo
 
 - Jocasta writes one JSON line per notification to `~/.local/share/jocasta/data/notifications.jsonl`, questions and Allow requests included. `ultron-attentiond` follows that file: `blocked` becomes a request in the attention queue for the boss window (you are taken there once you stop typing, it gets the urgent mark in focus mode, or it goes to your phone when you are away), with Jocasta's class (`approve` for an Allow or a plan approval, else `question`; from Jocasta 0.3) and the thread's pane; `done` and `failed` go to your phone only when you are away; `phase` (Jocasta 0.2 on: a thread changed phase, one line like `acme-api/refunds: review · $1.84`) goes to your phone whenever phone alerts are set up (`ultron install ntfy`), so the phone keeps a running summary of your threads.
 - The bar's `J` block reads `jocasta status --json` every third tick (about every 6 s): grey `J` when running (`J 2 running` while threads work), red `J ✗` when Jocasta doesn't answer, red `J ● 2 approve · 1 question` while requests wait (by class), or `J ● 3 need you` when more threads wait than the queue holds.
+- ultron reads Jocasta 0.3's formats only. `ultron doctor` fails when a running Jocasta's `status --json` has no `"schema": 1` (a Jocasta older than 0.3): run `ultron update`.
 - mako styles Jocasta's notifications (`app-name=Jocasta`, blue border).
 
 ## Pages

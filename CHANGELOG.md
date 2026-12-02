@@ -2,8 +2,11 @@
 
 What changed for people using ultron, newest first. Each version is a `v*` tag; from 0.3.0 on, its release page has the installer ISO.
 
-## Unreleased
+## 0.4.0
 
+ultron 0.4 is the machine for Jocasta 0.3: it reads only Jocasta 0.3's formats, and tells Jocasta what this PC offers through the device file.
+
+**What's new**
 - Compressed swap in memory (zram, up to 8 GB) is on, so Jocasta's sleeping and frozen threads leave RAM instead of filling it.
 - bubblewrap is installed for Jocasta's fence around agent threads; `ultron doctor` checks that the fence and the compressed swap work.
 - Agent tools (omp, hunk, node) update only to releases at least 7 days old; Jocasta still arrives on release day.
@@ -16,6 +19,11 @@ What changed for people using ultron, newest first. Each version is a `v*` tag; 
 - Super+V (`ultron voice`) starts or stops dictation in the boss: it goes there and presses omp's dictation key.
 - Super+Shift+J notes go to the project Jocasta has in front (`jocasta note`) when there is one; otherwise to the Jocasta notes file as before.
 - ultron reads Jocasta's formats in one place (`lib/jocasta-abi.sh`), tested against Jocasta's own samples (`tests/jocasta-abi.sh`; Jocasta's CI runs it too). `ultron doctor` checks that the device file is version 1, the palette parses and a running Jocasta's `status --json` has schema 1; a Jocasta older than 0.3, which has no schema, is a FAIL: ultron reads only 0.3's formats.
+
+**For contributors**
+- `tests/live/jocasta-windows.sh` checks Jocasta's windows in a headless sway inside the VM: the app ids, workspaces 2 and 4, focus kept, with screenshots. It passes on Jocasta 0.3.
+- The test VM takes `ULTRON_VM_CPUS` and `ULTRON_VM_MEM`, and `vm/ultron-vm run --headless` (no window; drive it with `type`, `key`, `shot` and `ssh`) or `--headless-3d` (no window, with 3D, which a sway started over ssh needs).
+- Records of the new defaults: `docs/adr/0005` (compressed swap is on) to `0008` (a snapshot before an agent's root, measured at about 60 ms and kept).
 
 ## 0.3.1
 

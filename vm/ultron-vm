@@ -28,8 +28,9 @@ usage() {
   cat <<'EOF'
 Usage: ultron-vm <command>
   create               download and check the Arch ISO, make the 40G disk and the UEFI vars
-  run [--iso] [--nogl] [--headless]   start the VM; --iso boots the installer; --nogl turns off 3D;
-                       --headless shows no window (drive it with type, key, shot and ssh)
+  run [--iso] [--nogl] [--headless | --headless-3d]   start the VM; --iso boots the installer; --nogl turns off 3D;
+                       --headless shows no window (drive it with type, key, shot and ssh); --headless-3d also
+                       keeps 3D, which a sway started over ssh needs (tests/live/), but shot can't read its screen
   type TEXT            type TEXT into the VM (\n is Enter)
   key COMBO            press one key combination, like ret, ctrl-alt-f2 or meta_l-ret
   shot FILE.png        save a screenshot of the VM's screen
@@ -129,8 +130,9 @@ cmd_run() {
     case $arg in
     --iso) with_iso=1 ;;
     --nogl) gl=0 ;;
-    --headless) headless=1 ;;
-    *) die "Unknown option for run: $arg (use --iso, --nogl and/or --headless)" ;;
+    --headless) headless=1 gl=0 ;;
+    --headless-3d) headless=1 ;;
+    *) die "Unknown option for run: $arg (use --iso, --nogl and/or --headless or --headless-3d)" ;;
     esac
   done
   [[ $cpus =~ ^[1-9][0-9]*$ && $mem =~ ^[1-9][0-9]*$ ]] || die "ULTRON_VM_CPUS and ULTRON_VM_MEM are whole numbers (CPUs, MiB)."
@@ -153,7 +155,10 @@ cmd_run() {
     -device virtio-blk-pci,drive=hd,bootindex=1
     -qmp "unix:$QMP_SOCK,server=on,wait=off"
   )
-  if ((headless)); then
+  if ((headless && gl)); then
+    # 3D without a window: a sway started over ssh (tests/live/) needs a render node that can allocate buffers.
+    qemu+=(-device virtio-vga-gl -display egl-headless)
+  elif ((headless)); then
     qemu+=(-device virtio-vga -display none)
   elif ((gl)); then
     qemu+=(-device virtio-vga-gl -display gtk,gl=on)

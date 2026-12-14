@@ -2,12 +2,17 @@
 
 What changed for people using ultron, newest first. Each version is a `v*` tag; from 0.3.0 on, its release page has the installer ISO.
 
+## 0.4.1
+
+- The bar's Jocasta block shows today's spend, the day's budget and the 5-hour window: `J 2 running · $12/$40 · 5h 42%` (`· $12` without a budget, nothing before a spend), red once the 5-hour window reaches 85% or the spend reaches the budget. It reads them from Jocasta 0.4's `status --json`; with an older Jocasta the block is as before.
+- Corrected: Jocasta 0.3.2 no longer freezes threads, so the 0.4.0 note and `docs/adr/0005` speak of sleeping threads only.
+
 ## 0.4.0
 
 ultron 0.4 is the machine for Jocasta 0.3: it reads only Jocasta 0.3's formats, and tells Jocasta what this PC offers through the device file.
 
 **What's new**
-- Compressed swap in memory (zram, up to 8 GB) is on, so Jocasta's sleeping and frozen threads leave RAM instead of filling it.
+- Compressed swap in memory (zram, up to 8 GB) is on, so the memory of Jocasta's sleeping threads leaves RAM instead of filling it.
 - bubblewrap is installed for Jocasta's fence around agent threads; `ultron doctor` checks that the fence and the compressed swap work.
 - Agent tools (omp, hunk, node) update only to releases at least 7 days old; Jocasta still arrives on release day.
 - Jocasta's colours pass Jocasta's own readability rule on every theme: text 4.5:1, dim text and comments 3:1 on each background.

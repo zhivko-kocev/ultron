@@ -48,6 +48,13 @@ front=$(jq -r '.front.project' "$s/status.json")
 [[ -n ${f[3]-} && ${f[3]} == "$front" ]] || fail "status.json's front project reads as '${f[3]-}', not '$front'"
 mapfile -t f < <(jabi_status "$(jq -c '.front = {project: null, thread: null}' "$s/status.json")")
 [[ -z ${f[3]-} ]] || fail "a front with a null project reads as '${f[3]}'"
+# The bar's usage (Jocasta's 0773): whole dollars spent, the day's budget and the 5h window's percent, "" when absent.
+mapfile -t f < <(jabi_status "$(<"$s/status.json")")
+((${#f[@]} == 7)) || fail "status.json reads as ${#f[@]} lines, not 7"
+[[ "${f[4]} ${f[5]} ${f[6]}" == "4 40 42" ]] ||
+  fail "spend, budget and quota of the sample (4.5, 40, 0.42) read as '${f[4]} ${f[5]} ${f[6]}', not '4 40 42'"
+mapfile -t f < <(jabi_status "$(jq -c '.budgetDay = null | .quota = []' "$s/status.json")")
+[[ -z ${f[5]-} && -z ${f[6]-} && ${#f[@]} == 7 ]] || fail "no budget and no quota read as '${f[5]-}' '${f[6]-}'"
 
 # palette.json: Jocasta's sample and the one ultron writes both read as a palette.
 jabi_palette_ok "$s/palette.json" || fail "Jocasta's palette sample doesn't read as a palette"

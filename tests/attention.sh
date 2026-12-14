@@ -170,6 +170,10 @@ bar() { bash -c 'source lib/common.sh; source lib/cmd/status.sh; declare -A col=
 [[ $(bar omp 1 0 0) == '● 1 approve · 2 question' ]] || fail "bar: $(bar omp 1 0 0)"
 [[ $(bar jocasta 1 0 0) == 'J ● 1 approve · 2 question' ]] || fail "bar with Jocasta: $(bar jocasta 1 0 0)"
 [[ $(bar jocasta 1 5 0) == 'J ● 5 need you' ]] || fail "bar when Jocasta has more waiting: $(bar jocasta 1 5 0)"
+[[ $(bar jocasta 1 5 0 12 40 42) == 'J ● 5 need you · $12/$40 · 5h 42%' ]] ||
+  fail "bar with spend, budget and quota: $(bar jocasta 1 5 0 12 40 42)"
+[[ $(bar jocasta 1 5 0 12 '' '') == 'J ● 5 need you · $12' ]] || fail "bar without a budget: $(bar jocasta 1 5 0 12 '' '')"
+[[ $(bar jocasta 1 5 0 0 40 '') == 'J ● 5 need you' ]] || fail "bar with nothing spent: $(bar jocasta 1 5 0 0 40 '')"
 rm -f "$HOME/.local/share/ultron/attention.jsonl"
 bash -c 'source lib/common.sh; source lib/cmd/attention.sh; attention_seen 20; attention_seen 21 gone'
 jq -e -s 'length == 1 and .[0].class == "approve" and .[0].thread == "acme/refunds" and (.[0].raised | length > 0)

@@ -9,8 +9,11 @@
 JABI_NOTIFICATION='(.reason // ""), (.title // "" | gsub("[\n\t]"; " ")), (.result // ""),
   (if .class == "approve" then "approve" else "question" end), (.paneId // "" | tostring | gsub("[\n\t]"; " "))'
 
-# `jocasta status --json`: schema, needsYou and underway (thread counts), front project ("" for none), one per line.
-JABI_STATUS='(.schema // 0), (.needsYou // 0), (.underway // 0), (.front.project // "" | strings)'
+# `jocasta status --json`: schema, needsYou and underway (thread counts), front project ("" for none), today's spend,
+# the day's budget and the 5h window's percent used (each whole dollars or percent, "" when absent), one per line.
+JABI_STATUS='(.schema // 0), (.needsYou // 0), (.underway // 0), (.front.project // "" | strings),
+  (.spendToday // "" | if . == "" then "" else floor end), (.budgetDay // "" | if . == "" then "" else floor end),
+  ([.quota[]? | select(.window == "5h") | .used * 100 | round][0] // "")'
 
 # The device file's format version (0 when it has none).
 JABI_PLATFORM_VERSION='.version // 0'
@@ -23,7 +26,7 @@ JABI_PALETTE_OK='(.colors | type == "object") and ([("bg-0", "bg-1", "bg-2", "bg
 # jabi_notification LINE: JABI_NOTIFICATION's five lines; nothing when LINE isn't JSON.
 jabi_notification() { jq -r "$JABI_NOTIFICATION" <<<"$1" 2>/dev/null || true; }
 
-# jabi_status JSON: JABI_STATUS's four lines; nothing when JSON isn't JSON.
+# jabi_status JSON: JABI_STATUS's seven lines; nothing when JSON isn't JSON.
 jabi_status() { jq -r "$JABI_STATUS" <<<"$1" 2>/dev/null || true; }
 
 # jabi_platform_version FILE

@@ -20,22 +20,38 @@ _blk() { # _blk NAME TEXT [COLOR]: append one block to _blocks
   fi
 }
 
-# _status_boss BOSS UP NEED RUN: the boss block. The attention queue by class ("● 2 approve · 1 question"); with
-# Jocasta as the boss (UP: it answers, NEED and RUN: its waiting and working threads), a J in front, and the
-# plain count when more threads wait than the queue holds (several share the boss window).
+# _status_boss BOSS UP NEED RUN [SPEND BUDGET QUOTA]: the boss block. The attention queue by class ("● 2 approve · 1
+# question"); with Jocasta as the boss (UP: it answers, NEED and RUN: its waiting and working threads), a J in front,
+# and the plain count when more threads wait than the queue holds (several share the boss window). SPEND and BUDGET
+# are today's dollars and the day's budget, QUOTA the 5h window's percent, each whole or empty: " · $12/$40 · 5h 42%",
+# urgent once the quota is 85 or more or the spend has reached the budget.
 _status_boss() {
-  local boss=$1 up=$2 need=$3 run=$4 tally waiting
+  local boss=$1 up=$2 need=$3 run=$4 spend=${5-} budget=${6-} quota=${7-} tally waiting usage="" hot=0
   attention_tally tally waiting
   if [[ "$boss" == jocasta ]]; then
     if ((need > waiting)); then tally="$need need you"; fi
+    if [[ -n "$spend" ]] && ((spend > 0)); then
+      if [[ -n "$budget" ]] && ((budget > 0)); then
+        usage=" · \$$spend/\$$budget"
+        if ((spend >= budget)); then hot=1; fi
+      else
+        usage=" · \$$spend"
+      fi
+    fi
+    if [[ -n "$quota" ]]; then
+      usage+=" · 5h $quota%"
+      if ((quota >= 85)); then hot=1; fi
+    fi
+    local tone=${col[MUTED]}
+    if ((hot)); then tone=${col[URGENT]}; fi
     if ((!up)); then
       _blk boss "J ✗" "${col[URGENT]}"
     elif [[ -n "$tally" ]]; then
-      _blk boss "J ● $tally" "${col[URGENT]}"
+      _blk boss "J ● $tally$usage" "${col[URGENT]}"
     elif ((run)); then
-      _blk boss "J $run running" "${col[MUTED]}"
+      _blk boss "J $run running$usage" "$tone"
     else
-      _blk boss "J" "${col[MUTED]}"
+      _blk boss "J$usage" "$tone"
     fi
   elif [[ -n "$tally" ]]; then
     _blk boss "● $tally" "${col[URGENT]}"
@@ -50,6 +66,7 @@ cmd_status() {
   _kv_read "$ULTRON_GEN/colors" col
 
   local tick=0 first=1 boss="" local_ai="" ai="" ts="" ts_on=0 joc_up=1 joc_need=0 joc_run=0
+  local joc_spend="" joc_budget="" joc_quota=""
   local prev_total=0 prev_idle=0 total idle cpu=0 user nice sys idl iow irq sirq steal _rest
   local key val _unit mem_total mem_avail used10 out vol clock bat cap bstate f line b fresh=() jst=()
 
@@ -77,12 +94,15 @@ cmd_status() {
     fi
     if [[ "$boss" == jocasta ]] && ((tick % 3 == 0)); then
       # Exit 0 while Jocasta answers (3 when it isn't running). needsYou and underway are thread counts.
-      joc_up=0 joc_need=0 joc_run=0
+      joc_up=0 joc_need=0 joc_run=0 joc_spend="" joc_budget="" joc_quota=""
       if out=$(timeout 2 jocasta status --json 2>/dev/null); then
         joc_up=1
         mapfile -t jst < <(jabi_status "$out")
         if [[ "${jst[1]-}" =~ ^[0-9]+$ ]]; then joc_need=${jst[1]}; fi
         if [[ "${jst[2]-}" =~ ^[0-9]+$ ]]; then joc_run=${jst[2]}; fi
+        if [[ "${jst[4]-}" =~ ^[0-9]+$ ]]; then joc_spend=${jst[4]}; fi
+        if [[ "${jst[5]-}" =~ ^[0-9]+$ ]]; then joc_budget=${jst[5]}; fi
+        if [[ "${jst[6]-}" =~ ^[0-9]+$ ]]; then joc_quota=${jst[6]}; fi
       fi
     fi
 
@@ -135,7 +155,7 @@ cmd_status() {
     if [[ -s "$R/new" ]]; then mapfile -t fresh <"$R/new"; fi
 
     _blocks=()
-    _status_boss "$boss" "$joc_up" "$joc_need" "$joc_run"
+    _status_boss "$boss" "$joc_up" "$joc_need" "$joc_run" "$joc_spend" "$joc_budget" "$joc_quota"
     if ((${#fresh[@]})); then _blk new "new ${fresh[*]}" "${col[ACCENT]}"; fi
     if [[ -e "$R/focus" ]]; then _blk focus "FOCUS" "${col[ACCENT]}"; fi
     if [[ -e "$R/awake" ]]; then _blk awake "AWAKE" "${col[ACCENT]}"; fi
